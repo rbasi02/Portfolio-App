@@ -1,6 +1,10 @@
-# Your project name here
+# Financial Investment Manager
 
 ## Information about this repository
+
+Please note I have been using 3 alternative GitLab repositories for separate parts of my project, and I have been making regular commits to these since February. It is only recently I have combined all 3 sections into this one repository, hence the lack of commits prior to April.
+
+--------------------------------------
 
 This is the repository that you are going to use **individually** for developing your project. Please use the resources provided in the module to learn about **plagiarism** and how plagiarism awareness can foster your learning.
 
