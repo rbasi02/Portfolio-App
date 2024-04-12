@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Button, ButtonGroup, Container, Input, Table } from 'reactstrap';
+import { Button, ButtonGroup, Container, Input, Table, Spinner } from 'reactstrap';
 import { Link } from 'react-router-dom';
 import AppNavbar from './AppNavbar';
 
@@ -39,7 +39,15 @@ const StockList = () => {
   );
 
   if (loading) {
-    return <p>Loading...</p>;
+    return (
+      <div>
+        <AppNavbar/>
+        <Container className="mt-4">
+        <h3 className="mb-3">Stocks</h3>
+        <Spinner>Loading...</Spinner>
+        </Container>
+      </div>
+    );
   }
 
   const stockList = filteredStocks.map(stock => (
