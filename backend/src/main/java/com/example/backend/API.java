@@ -147,7 +147,7 @@ public class API {
 
                             simplifiedStock.setSymbol((String) stockData.get("symbol"));
                             simplifiedStock.setName((String) stockData.get("name"));
-                            simplifiedStock.setPrice(Double.valueOf(decfor.format(stockData.get("price").toString())));
+                            simplifiedStock.setPrice(Double.valueOf((stockData.get("price").toString())));
                             simplifiedStocks.add(simplifiedStock);
                         }
                     }
@@ -185,7 +185,7 @@ public class API {
         return quantities;
     }
 
-    public static List<Map<String, Object>> getQuantityWithAmount(List<Map<String, Object>> stockMap, double spend) {
+    public static List<Map<String, Object>> getQuantityWithAmount(List<Map<String, Object>> stockMap, double spend, int risk) {
         if (stockMap == null || stockMap.isEmpty()) {
             throw new IllegalArgumentException("Stock map cannot be null or empty");
         }
@@ -197,7 +197,7 @@ public class API {
                 .map(map -> (String) map.get("symbol"))
                 .collect(Collectors.joining(","));
 
-        String request = "http://localhost:8888/mpt/?tickers=" + tickers;
+        String request = "http://localhost:8888/mpt/?risk=" + risk + "&tickers=" + tickers;
         try {
             ObjectMapper mapper = new ObjectMapper();
             URL url = new URL(request);
@@ -208,8 +208,10 @@ public class API {
                 JsonNode root = mapper.readTree(responseStream);
                 DecimalFormat df = new DecimalFormat("#.##");
 
-
-                for (Map<String, Object> stock : stockMap) {
+                // Iterate through each stock in the stockMap
+                Iterator<Map<String, Object>> iterator = stockMap.iterator();
+                while (iterator.hasNext()) {
+                    Map<String, Object> stock = iterator.next();
                     String symbol = (String) stock.get("symbol");
                     JsonNode node = root.get(symbol);
                     if (node != null) {
@@ -217,7 +219,13 @@ public class API {
                         double price = (double) stock.get("price");
                         double quantity = (percentage * spend) / price;
                         quantity = Double.parseDouble(df.format(quantity));
-                        stock.put("quantity", quantity);
+                        // If quantity is 0, remove the stock from stockMap
+                        if (quantity == 0) {
+                            iterator.remove();
+                        } else {
+                            // Otherwise, update the quantity in the stock map
+                            stock.put("quantity", quantity);
+                        }
                     }
                 }
             }
@@ -229,6 +237,4 @@ public class API {
 
         return stockMap;
     }
-
-
 }

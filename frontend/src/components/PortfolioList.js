@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Button, ButtonGroup, Container, Label, Table } from 'reactstrap';
+import { Button, ButtonGroup, Container, Label, Table, Spinner } from 'reactstrap';
 import AppNavbar from './AppNavbar';
 import { Link } from 'react-router-dom';
 import { useCookies } from 'react-cookie';
@@ -39,7 +39,18 @@ const PortfolioList = () => {
   }
 
   if (loading) {
-    return <p>Loading...</p>;
+    return (
+      <div>
+      <AppNavbar/>
+      <Container fluid>
+        <div className="float-end">
+          <Button color="success" tag={Link} to="/portfolios/new">Add Portfolio</Button>
+        </div>
+        <h3>Portfolios</h3>
+        <Spinner>Loading...</Spinner>
+      </Container>
+    </div>
+    );
   }
 
   const portfolioList = portfolios.map(portfolio => {
@@ -62,8 +73,7 @@ const PortfolioList = () => {
         <div className="float-end">
           <Button color="success" tag={Link} to="/portfolios/new">Add Portfolio</Button>
         </div>
-        
-        <h3>Portfolio</h3>
+        <h3>Portfolios</h3>
         <Table className="mt-4">
           <thead>
           <tr>

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Button, Container, Form, FormGroup, Input, Label, Table, Modal, ModalBody, ModalFooter, ModalHeader } from 'reactstrap';
+import { Button, Container, Form, FormGroup, Input, Label, Table, Modal, ModalBody, ModalFooter, ModalHeader, Spinner } from 'reactstrap';
 import AppNavbar from './AppNavbar';
 import { useCookies } from 'react-cookie';
 
@@ -148,6 +148,9 @@ const PortfolioEdit = () => {
 
 
   const title = <h2>{id !== "new" ? 'Edit Portfolio' : 'Add Portfolio'}</h2>;
+  if (loading) {
+    return <Spinner>Loading...</Spinner>;
+  }
 
   return (
     <div>

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
-import { Container, Card, CardText, CardBody, CardTitle } from 'reactstrap';
+import { Container, Card, CardText, CardBody, CardTitle, Spinner } from 'reactstrap';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faAngleDown, faAngleUp } from '@fortawesome/free-solid-svg-icons';
 import './ViewStock.css';
@@ -13,37 +13,53 @@ const ViewStock = () => {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        const fetchStockData = async () => {
-            try {
-                const response = await fetch(`/api/stock/${ticker}`);
-                if (!response.ok) {
-                    window.alert('Error. Please try again later.');
-                    throw new Error('Failed to fetch stock data');
-                }
-                const data = await response.json();
-                setStockData(data);
-            } catch (error) {
-                console.error(error);
-                window.alert('Error. Please try again later.');
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        fetchStockData();
-
-        return () => {};
+        if (ticker) {
+            fetchStockData();
+        }
     }, [ticker]);
 
+    const fetchStockData = async () => {
+        try {
+            const response = await fetch(`/api/stock/${ticker}`);
+            if (!response.ok) {
+                window.alert('Error. Please try again later.');
+                throw new Error('Failed to fetch stock data');
+            }
+            const data = await response.json();
+            setStockData(data);
+        } catch (error) {
+            console.error(error);
+            window.alert('Error. Please try again later.');
+        } finally {
+            setLoading(false);
+
+        }
+    };
     const toggleDescription = () => {
         setShowFullDescription(!showFullDescription);
     };
+
+    if (loading) {
+        return (
+            <div>
+                <AppNavbar />
+                <Container className="view-stock-container">
+                    <div className="stock-info">
+
+                        <img className="stock-icon" />
+                        <h1 className="company-name">Loading...</h1>
+                    </div>
+                    <Spinner>Loading...</Spinner>
+                </Container>
+            </div>
+        )
+    }
 
     return (
         <div>
             <AppNavbar />
             <Container className="view-stock-container">
-                {!loading && stockData && stockData.profile && stockData.profile.length > 0 ? (
+                {stockData && stockData.profile && stockData.profile.length > 0 ? (
                     <div>
                         <div className="stock-info">
                             {stockData.profile[0].image && (
@@ -54,7 +70,7 @@ const ViewStock = () => {
                         <br />
                         <Card className="stock-card">
                             <CardBody>
-                                <CardTitle className="stock-price">Price: ${stockData.profile[0].price}</CardTitle>
+                                <CardTitle className="stock-price">Price: ${stockData.profile[0].price.toFixed(2)}</CardTitle>
                                 <CardText className="stock-description">
                                     <span className="toggle-description" onClick={toggleDescription}>
                                         {stockData.profile[0].description && (showFullDescription ? (
@@ -73,8 +89,9 @@ const ViewStock = () => {
                                 </CardText>
                             </CardBody>
                         </Card>
-                        <h2 className="news-heading">{stockData.news && stockData.news.results ? 'News' : ""}</h2>
-                        {stockData.news && (stockData.news.results ? (
+
+                        <h2 className="news-heading">{stockData.news && stockData.news.results.length > 1 ? 'News' : "No stock news available"}</h2>
+                        {stockData.news ? (
                             stockData.news.results.map(newsItem => (
                                 <Card key={newsItem.id} className="news-card">
                                     <CardBody>
@@ -84,13 +101,12 @@ const ViewStock = () => {
                                     </CardBody>
                                 </Card>
                             ))
-                        ) : (
-                            <p>API rate limited.</p>
-                        ))}
+                        ) : <p>The news API is rate limited.</p>}
+                        {stockData.news && stockData.news.results.length === 0 ? (
+                            <p>There is no news to show for this stock.</p>
+                        ) : null}
                     </div>
-                ) : loading ? (
-                    <p>Loading...</p>
-                ) : <h1>No data for {ticker}</h1>}
+                ) : <h2>No data for {ticker}</h2>}
             </Container>
         </div>
     );

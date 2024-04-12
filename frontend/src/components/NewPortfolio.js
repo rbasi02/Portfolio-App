@@ -100,7 +100,7 @@ const NewPortfolio = () => {
         <h3>New Portfolio</h3>
         <Form>
           <FormGroup>
-            <Label for="inputWords">Enter words separated by spaces</Label>
+            <Label for="inputWords">Enter words separated by commas</Label>
             <Input
               type="text"
               name="inputWords"
