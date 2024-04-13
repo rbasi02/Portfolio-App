@@ -14,7 +14,7 @@ const Home = () => {
 
   
   const message = user ? (
-    <h2 className="mb-4">Welcome,!</h2>
+    <h2 className="mb-4">Welcome, {user.name}!</h2>
   ) : (
     <p className="mb-4">Please log in to manage your portfolio.</p>
   );
