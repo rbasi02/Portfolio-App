@@ -9,7 +9,8 @@ import ViewStock from './components/ViewStock/ViewStock';
 import StockList from './components/StockList';
 import CreatePortfolio from './components/CreatePortfolio';
 import { useCookies } from 'react-cookie';
-import { Col, Button } from 'reactstrap';
+import { Col, Button, Spinner } from 'reactstrap';
+import AppNavbar from './components/AppNavbar';
 
 export const UserContext = createContext();
 
@@ -35,7 +36,6 @@ const App = () => {
       });
   }, [setAuthenticated, setLoading, setUser]);
 
-
   const login = () => {
     let port = (window.location.port ? ':' + window.location.port : '');
     if (port === ':3000') {
@@ -45,43 +45,52 @@ const App = () => {
   };
 
   const logout = () => {
-    fetch('/api/logout', {
+    fetch('http://localhost:8080/logout', { // Adjust the URL to match your backend's logout endpoint
       method: 'POST', credentials: 'include',
       headers: { 'X-XSRF-TOKEN': cookies['XSRF-TOKEN'] }
     })
       .then(res => res.json())
       .then(response => {
-        window.location.href = `${response.logoutUrl}?id_token_hint=${response.idToken}`
-          + `&post_logout_redirect_uri=${window.location.origin}`;
+        if (response.success) {
+          setAuthenticated(false);
+          window.location.href = `${response.logoutUrl}?id_token_hint=${response.idToken}`
+            + `&post_logout_redirect_uri=${window.location.origin}`;
+        } else {
+          console.error('Logout failed:', response.error);
+        }
+      })
+      .catch(error => {
+        console.error('Error during logout:', error);
       });
   };
 
-  
-    return authenticated ? (
-      <UserContext.Provider value={{ user, authenticated }}>
-        <Router>
-          <Routes>
-            <Route exact path="/" element={<Home />} />
-            <Route path='/portfolios' exact={true} element={<PortfolioList />} />
-            <Route path='/portfolios/:id' element={<PortfolioEdit />} />
-            <Route path='/newportfolio' element={<NewPortfolio />} />
-            <Route path='/stock/:ticker' element={<ViewStock />} />
-            <Route path='/stocks' element={<StockList />} />
-            <Route path='/createportfolio' element={<CreatePortfolio />} />
-          </Routes>
-        </Router>
-      </UserContext.Provider>) 
-      :(<Col lg="12" className="text-center">
-      <h4> You are not logged in.</h4>
-      <Button color="primary" onClick={login}>Login</Button>
-    </Col>)
-  
-  }
-
-
-
-
-
-
+  return (
+    <UserContext.Provider value={{ user, authenticated, logout }}>
+      <Router>
+        <AppNavbar />
+        <Routes>
+          <Route path='/' element={<Home />} />
+          <Route path='/portfolios' element={<PortfolioList />} />
+          <Route path='/portfolios/:id' element={<PortfolioEdit />} />
+          <Route path='/newportfolio' element={<NewPortfolio />} />
+          <Route path='/stock/:ticker' element={<ViewStock />} />
+          <Route path='/stocks' element={<StockList />} />
+          <Route path='/createportfolio' element={<CreatePortfolio />} />
+        </Routes>
+        {loading && (
+          <Col lg="12" className="text-center">
+            <Spinner color="primary" />
+          </Col>
+        )}
+        {!authenticated && !loading && (
+          <Col lg="12" className="text-center">
+            <h4> You are not logged in.</h4>
+            <Button color="primary" onClick={login}>Login</Button>
+          </Col>
+        )}
+      </Router>
+    </UserContext.Provider>
+  );
+}
 
 export default App;
