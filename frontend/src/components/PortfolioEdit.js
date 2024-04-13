@@ -137,8 +137,7 @@ const PortfolioEdit = () => {
       },
       body: JSON.stringify({
         name: portfolio.name,
-        stockMap: portfolio.stockMap,
-        value: totalValue  
+        stockMap: portfolio.stockMap
       }),
       credentials: 'include'
     });

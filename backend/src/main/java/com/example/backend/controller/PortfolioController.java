@@ -24,6 +24,7 @@ import java.util.*;
 import static java.lang.Long.parseLong;
 
 @RestController
+@CrossOrigin(origins = "*")
 @RequestMapping("/api")
 class PortfolioController {
 
@@ -53,7 +54,7 @@ class PortfolioController {
 
     // Convert Portfolio to PortfolioDto
     private PortfolioDto convertToDto(Portfolio portfolio) {
-        return new PortfolioDto(portfolio.getId(), portfolio.getName(),portfolio.getStockMap(), portfolio.getValue());
+        return new PortfolioDto(portfolio.getId(), portfolio.getName(),portfolio.getStockMap());
     }
     @PostMapping("/portfolio")
     ResponseEntity<Portfolio> createPortfolio(@Valid @RequestBody PortfolioDto portfolioDto,
@@ -61,7 +62,7 @@ class PortfolioController {
         log.info("Request to create portfolio: {}", portfolioDto);
         Map<String, Object> details = principal.getAttributes();
         String userId = details.get("sub").toString();
-        Portfolio portfolio = new Portfolio(portfolioDto.getName(), portfolioDto.getValue(), portfolioDto.getStockMap());
+        Portfolio portfolio = new Portfolio(portfolioDto.getName(), portfolioDto.getStockMap());
 
         // check to see if user already exists
         Optional<User> user = userRepository.findById(userId);
@@ -98,7 +99,7 @@ class PortfolioController {
 
         portfolio.setStockMap(portfolioDto.getStockMap());
         portfolio.setName(portfolioDto.getName());
-        portfolio.setValue(portfolioDto.getValue());
+        portfolio.calculateValue();
 
         // Save updated portfolio
         Portfolio result = portfolioRepository.save(portfolio);

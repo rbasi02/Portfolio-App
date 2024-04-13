@@ -89,9 +89,6 @@ public class API {
         return stockPrices;
     }
 
-    public static double getPrice (String ticker) {
-        return 0.0;
-    }
 
     public static Map<String, Object> stockData (String ticker) {
         RestTemplate restTemplate = new RestTemplate();
@@ -110,9 +107,7 @@ public class API {
             }
 
             catch (Exception e) {
-                if (e instanceof HttpClientErrorException) {
-
-                }
+                System.out.println(e);
             }
 
             // Fetch profile from Financial Modeling Prep API
