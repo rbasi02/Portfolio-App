@@ -24,7 +24,7 @@ import java.util.*;
 import static java.lang.Long.parseLong;
 
 @RestController
-@CrossOrigin(origins = "*")
+@CrossOrigin(origins = "http://localhost:3000")
 @RequestMapping("/api")
 class PortfolioController {
 

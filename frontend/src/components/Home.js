@@ -99,7 +99,7 @@ const Home = () => {
 
   return (
     <div>
-      <AppNavbar />
+      {/* <AppNavbar /> */}
       <Container fluid>
         {message}
         <Row className="justify-content-center">
