@@ -95,7 +95,6 @@ const NewPortfolio = () => {
 
   return (
     <div>
-      <AppNavbar />
       <Container>
         <h3>New Portfolio</h3>
         <Form>

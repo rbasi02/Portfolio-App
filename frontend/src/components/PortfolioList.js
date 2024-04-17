@@ -41,22 +41,27 @@ const PortfolioList = () => {
   if (loading) {
     return (
       <div>
-      <AppNavbar/>
-      <Container fluid>
-        <div className="float-end">
-          <Button color="success" tag={Link} to="/portfolios/new">Add Portfolio</Button>
-        </div>
-        <h3>Portfolios</h3>
-        <Spinner>Loading...</Spinner>
-      </Container>
-    </div>
+        <Container fluid>
+          <div className="float-end">
+            <Button color="success" tag={Link} to="/portfolios/new">Add Portfolio</Button>
+          </div>
+          <h3>Portfolios</h3>
+          <Spinner>Loading...</Spinner>
+        </Container>
+      </div>
     );
   }
 
   const portfolioList = portfolios.map(portfolio => {
     return <tr key={portfolio.id}>
-      <td style={{whiteSpace: 'nowrap'}}>{portfolio.name}</td>
-      <td style={{whiteSpace: 'nowrap'}}>${portfolio.value.toFixed(2)}</td>
+      <td style={{ whiteSpace: 'nowrap' }}>{portfolio.name}</td>
+      <td style={{ whiteSpace: 'nowrap' }}>${portfolio.value.toFixed(2)}</td>
+      <td style={{ whiteSpace: 'nowrap' }}>
+        {Object.keys(portfolio.stockMap).map((stockSymbol, index) => (
+          <span key={index}>{stockSymbol}{index < Object.keys(portfolio.stockMap).length - 1 ? ', ' : ''}</span>
+        ))}
+        <br />
+      </td>
       <td>
         <ButtonGroup>
           <Button size="sm" color="primary" tag={Link} to={"/portfolios/" + portfolio.id}>Edit</Button>
@@ -68,7 +73,6 @@ const PortfolioList = () => {
 
   return (
     <div>
-      <AppNavbar/>
       <Container fluid>
         <div className="float-end">
           <Button color="success" tag={Link} to="/portfolios/new">Add Portfolio</Button>
@@ -76,14 +80,15 @@ const PortfolioList = () => {
         <h3>Portfolios</h3>
         <Table className="mt-4">
           <thead>
-          <tr>
-            <th>Name</th>
-            <th>Value</th>
-            <th>Stocks</th>
-          </tr>
+            <tr>
+              <th>Name</th>
+              <th>Value</th>
+              <th>Stocks</th>
+              <th>Action</th>
+            </tr>
           </thead>
           <tbody>
-          {portfolioList}
+            {portfolioList}
           </tbody>
         </Table>
       </Container>

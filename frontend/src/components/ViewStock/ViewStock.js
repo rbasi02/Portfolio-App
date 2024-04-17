@@ -42,10 +42,8 @@ const ViewStock = () => {
     if (loading) {
         return (
             <div>
-                <AppNavbar />
                 <Container className="view-stock-container">
                     <div className="stock-info">
-
                         <img className="stock-icon" />
                         <h1 className="company-name">Loading...</h1>
                     </div>
@@ -57,7 +55,6 @@ const ViewStock = () => {
 
     return (
         <div>
-            <AppNavbar />
             <Container className="view-stock-container">
                 {stockData && stockData.profile && stockData.profile.length > 0 ? (
                     <div>
