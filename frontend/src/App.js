@@ -68,6 +68,7 @@ const App = () => {
     <UserContext.Provider value={{ user, authenticated, logout }}>
       <Router>
         <AppNavbar />
+        <br/>
         <Routes>
           <Route path='/' element={<Home />} />
           <Route path='/portfolios' element={<PortfolioList />} />

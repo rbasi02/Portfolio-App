@@ -6,7 +6,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
@@ -19,17 +19,15 @@ import org.springframework.security.web.savedrequest.SimpleSavedRequest;
 public class SecurityConfiguration {
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-                .cors().and() // Enable CORS
-                .authorizeRequests()
-                .requestMatchers("/", "/index.html", "/static/**", "/*.ico", "/*.json", "/*.png", "/api/user").permitAll()
-                .anyRequest().authenticated().and()
-                .csrf()
-                .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse()).and()
-                .addFilterAfter(new CookieCsrfFilter(), BasicAuthenticationFilter.class)
+                .authorizeRequests(authorizeRequests -> authorizeRequests
+                        .requestMatchers("/", "/index.html", "/static/**",
+                                "/*.ico", "/*.json", "/*.png", "/api/user").permitAll()
+                        .anyRequest().authenticated()
+                )
+                .csrf(csrf -> csrf.disable())
                 .oauth2Login();
-
         return http.build();
     }
 
@@ -49,4 +47,6 @@ public class SecurityConfiguration {
         };
     }
 }
+
+
 

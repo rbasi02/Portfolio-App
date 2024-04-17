@@ -13,13 +13,11 @@ const Home = () => {
 
 
   
-  const message = user ? (
+  const message = user && (
     <h2 className="mb-4">Welcome, {user.name}!</h2>
-  ) : (
-    <p className="mb-4">Please log in to manage your portfolio.</p>
   );
 
-  const buttons = authenticated ? (
+  const buttons = authenticated && (
     <>
       <Col lg="3" md="6" sm="12" className="mb-4">
         <Card className="h-100">
@@ -77,15 +75,12 @@ const Home = () => {
         <Button color="danger" onClick={logout}>Logout</Button>
       </Col> */}
     </>
-  ) : (
-    <p>You are not logged in.</p>
   );
 
 
   if (loading) {
     return (
       <div>
-        <AppNavbar />
         <Container fluid className="text-center mt-5">
           <Spinner color="primary" />
         </Container>
@@ -99,7 +94,6 @@ const Home = () => {
 
   return (
     <div>
-      {/* <AppNavbar /> */}
       <Container fluid>
         {message}
         <Row className="justify-content-center">

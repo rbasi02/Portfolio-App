@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Container, Button, ButtonGroup, Form, FormGroup, Label, Input, InputGroup, InputGroupText, Modal, ModalHeader, ModalBody, ModalFooter, Table, FormText, Spinner } from 'reactstrap';
+import { Link, useNavigate } from 'react-router-dom';
+
 import StepWizard from 'react-step-wizard';
-import AppNavbar from './AppNavbar';
 import { useCookies } from 'react-cookie';
 import { suggestStocks } from './GetSuggestedStocks';
 
@@ -19,7 +20,6 @@ const CreatePortfolio = () => {
 
   return (
     <div>
-      <AppNavbar />
       <Container>
         <h3>Create New Portfolio</h3>
         <hr></hr>
@@ -103,7 +103,7 @@ const Step2 = ({ investmentAmount, setInvestmentAmount, portfolio, setPortfolio,
       {/* Conditionally render AI or Manual Input based on user's choice */}
       <hr></hr>
       {selectedOption === 'ai' && <Step2AI investmentAmount={investmentAmount} setInvestmentAmount={setInvestmentAmount} portfolio={portfolio} setPortfolio={setPortfolio} nextStep={props.nextStep} totalValue={totalValue} setTotalValue={setTotalValue} />}
-      {selectedOption === 'manual' && <Step2Manual investmentAmount={investmentAmount} setInvestmentAmount={setInvestmentAmount} portfolio={portfolio} setPortfolio={setPortfolio} nextStep={props.nextStep} totalValue={totalValue} setTotalValue={setTotalValue} />}
+      {selectedOption === 'manual' && <Step2Manual />}
 
     </div>
   );
@@ -188,11 +188,27 @@ function Step2AI({ investmentAmount, setInvestmentAmount, portfolio, setPortfoli
       window.alert('Error. Please try again later.');
       setLoading(false);
     }
+    console.log(suggestedStocks);
   }
 
 
   const generatePortfolioAI = () => {
-    // Placeholder function for AI generation
+    const stockMap = suggestedStocks.reduce((map, stock) => {
+      map[stock.symbol] = stock.quantity;
+      return map;
+    }, {});
+    
+    console.log(stockMap);
+    // Set the portfolio with both stockMap and value
+    const updatedPortfolio = {
+      ...portfolio,
+      stockMap: stockMap,
+      value: totalValue
+    };
+    // Update the portfolio state
+    setPortfolio(updatedPortfolio);
+    console.log(updatedPortfolio);
+    // Move to the next step
     props.nextStep();
   };
 
@@ -202,6 +218,7 @@ function Step2AI({ investmentAmount, setInvestmentAmount, portfolio, setPortfoli
 
   return (
     <div>
+
       <h4>Portfolio Generation</h4>
       <Form>
         <FormGroup>
@@ -274,37 +291,46 @@ function Step2AI({ investmentAmount, setInvestmentAmount, portfolio, setPortfoli
       </Table>
       <div><b>Total Portfolio Value: ${totalValue.toFixed(2)}</b></div>
       <hr></hr>
-      <Button onClick={generatePortfolioAI}>Generate Portfolio</Button>
+      <Button color='primary' disabled={suggestedStocks.length === 0} onClick={generatePortfolioAI}>Generate Portfolio</Button>
+
     </div>
   );
 }
 
-function Step2Manual({ investmentAmount, setInvestmentAmount, portfolio, setPortfolio, totalValue, setTotalValue, ...props }) {
-  const handleManualInput = () => {
-    // Placeholder function to handle manual input
-    props.nextStep();
-  };
+function Step2Manual() {
 
   return (
     <div>
-      <h4>Input your own stocks</h4>
-      <p>Add your own stocks here</p>
-      {/* Implement form for manual input */}
-      <Form>
-        <FormGroup>
-          <Label for="stockInput">Enter stock tickers:</Label>
-          <Input type="text" name="stockInput" id="stockInput" />
-        </FormGroup>
-      </Form>
-      <Button color="primary" onClick={handleManualInput}>Next</Button>
+            <h4>Manual Portfolio Creation</h4>
+            <br/>
+
+      <Link to="/portfolios/new" className="btn btn-primary btn-block">Click here</Link>
     </div>
   );
 }
 
 function Step3({ portfolio, setPortfolio, ...props }) {
+  const navigate = useNavigate();
+  const cookies = useCookies();
+
   // Placeholder function to handle saving portfolio
-  const handleSave = () => {
+  const handleSave = async () => {
+    console.log(portfolio);
     // Perform actions to save portfolio object and send it to backend
+    await fetch(`/api/portfolio`, {
+      method: 'POST',
+      headers: {
+        'X-XSRF-TOKEN': cookies['XSRF-TOKEN'],
+        'Accept': 'application/json',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        name: portfolio.name,
+        stockMap: portfolio.stockMap
+      }),
+      credentials: 'include'
+    });
+    navigate('/portfolios');
   };
 
   const handleName = (event) => {

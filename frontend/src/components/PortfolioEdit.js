@@ -15,6 +15,7 @@ const PortfolioEdit = () => {
   const [newStockQuantity, setNewStockQuantity] = useState(1);
   const [newStockPrice, setNewStockPrice] = useState({});
   const [newStockName, setNewStockName] = useState("");
+  const [newStockValid, setNewStockValid] = useState(false);
   const [totalValue, setTotalValue] = useState(0);
   const navigate = useNavigate();
   const { id } = useParams();
@@ -113,8 +114,15 @@ const PortfolioEdit = () => {
         .then(response => response.json())
         .then(data => {
           console.log(data);
-          setNewStockName(data.name)
-
+          if (data.name === null) {
+            setNewStockName("No stock found.");
+            setNewStockValid(false);
+          }
+          else {
+            setNewStockName(data.name);
+            setNewStockValid(true);
+          }
+          
           setNewStockPrice(parseFloat(data.price).toFixed(2));
           setLoading(false);
         })
@@ -147,13 +155,12 @@ const PortfolioEdit = () => {
 
 
   const title = <h2>{id !== "new" ? 'Edit Portfolio' : 'Add Portfolio'}</h2>;
-  if (loading) {
+  if (loading & modal === false) {
     return <Spinner>Loading...</Spinner>;
   }
 
   return (
     <div>
-      <AppNavbar />
       <Container>
         {title}
         <Form onSubmit={handleSubmit}>
@@ -218,11 +225,11 @@ const PortfolioEdit = () => {
               </FormGroup>
             </ModalBody>
             <ModalFooter>
-              <Button color="primary" disabled={loading} onClick={() => {
+              <Button color="primary" disabled={loading || !newStockValid || newStockQuantity <= 0}  onClick={() => {
                 handleAddStock();
                 toggle();
               }}>Add Stock</Button>{' '}
-              <Button color="secondary" disabled={loading} onClick={() => window.open(`/stock/${newStockTicker}`)}>
+              <Button color="secondary" disabled={loading || !newStockValid} onClick={() => window.open(`/stock/${newStockTicker}`)}>
                 View Stock Information 
               </Button>
               <Button color="danger" onClick={toggle}>
@@ -238,6 +245,7 @@ const PortfolioEdit = () => {
                 <th>Ticker</th>
                 <th>Quantity</th>
                 <th>Current Price</th>
+                <th>Percentage of Portfolio</th>
                 <th>Action</th>
               </tr>
             </thead>
@@ -247,6 +255,7 @@ const PortfolioEdit = () => {
                   <td>{ticker}</td>
                   <td>{quantity}</td>
                   <td>{newStockPrice[ticker] !== undefined ? '$' + newStockPrice[ticker].toFixed(2) : '-'}</td>
+                  <td><td>{((quantity * newStockPrice[ticker]) / totalValue * 100).toFixed(2)}%</td></td>
                   <td>
                     <Button color="danger" onClick={() => handleRemoveStock(ticker)}>
                       Remove

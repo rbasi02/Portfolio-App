@@ -41,7 +41,6 @@ const StockList = () => {
   if (loading) {
     return (
       <div>
-        <AppNavbar/>
         <Container className="mt-4">
         <h3 className="mb-3">Stocks</h3>
         <Spinner>Loading...</Spinner>
@@ -73,7 +72,6 @@ const StockList = () => {
 
   return (
     <div>
-      <AppNavbar />
       <Container className="mt-4">
         <h3 className="mb-3">Stocks</h3>
         <ButtonGroup className="mb-3">

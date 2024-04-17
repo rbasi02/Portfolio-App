@@ -26,7 +26,7 @@ import static java.lang.Long.parseLong;
 @RestController
 @CrossOrigin(origins = "http://localhost:3000")
 @RequestMapping("/api")
-class PortfolioController {
+public class PortfolioController {
 
     private final Logger log = LoggerFactory.getLogger(PortfolioController.class);
     private final PortfolioRepository portfolioRepository;
