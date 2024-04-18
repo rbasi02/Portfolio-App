@@ -3,12 +3,15 @@ package com.example.backend;
 import com.example.backend.model.SimplifiedStock;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.data.util.Pair;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
+
+import java.io.IOException;
 import java.text.DecimalFormat;
 
 import java.io.InputStream;
@@ -211,7 +214,8 @@ public class API {
                     JsonNode node = root.get(symbol);
                     if (node != null) {
                         double percentage = node.asDouble();
-                        double price = (double) stock.get("price");
+                        String priceAsString = String.valueOf(stock.get("price"));
+                        double price = Double.parseDouble(priceAsString);
                         double quantity = (percentage * spend) / price;
                         quantity = Double.parseDouble(df.format(quantity));
                         // If quantity is 0, remove the stock from stockMap
@@ -231,5 +235,35 @@ public class API {
         }
 
         return stockMap;
+    }
+
+    public static Map<String, Double> getHistoricalData(String ticker) throws IOException {
+        String request = "https://financialmodelingprep.com/api/v3/historical-chart/1day/" + ticker + "?apikey=" + FMP_key;
+        Map<String, Double> stockDataMap = new HashMap<>();
+
+        URL url = new URL(request);
+        HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+        connection.setRequestProperty("accept", "application/json");
+
+        try (Scanner scanner = new Scanner(connection.getInputStream())) {
+            StringBuilder responseBuilder = new StringBuilder();
+            while (scanner.hasNextLine()) {
+                responseBuilder.append(scanner.nextLine());
+            }
+            ObjectMapper mapper = new ObjectMapper();
+            JsonNode rootNode = mapper.readTree(responseBuilder.toString());
+
+            if (rootNode.isArray()) {
+                for (JsonNode dataNode : rootNode) {
+                    String date = dataNode.get("date").asText().substring(0, 10); // Extract date only (remove time)
+                    double close = dataNode.get("close").asDouble();
+                    stockDataMap.put(date, close);
+                }
+            }
+        } finally {
+            connection.disconnect();
+        }
+        System.out.println(stockDataMap);
+        return stockDataMap;
     }
 }

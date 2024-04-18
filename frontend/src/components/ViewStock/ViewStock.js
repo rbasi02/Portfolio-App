@@ -3,14 +3,15 @@ import { useParams } from 'react-router-dom';
 import { Container, Card, CardText, CardBody, CardTitle, Spinner } from 'reactstrap';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faAngleDown, faAngleUp } from '@fortawesome/free-solid-svg-icons';
+import { Chart } from 'react-google-charts';
 import './ViewStock.css';
-import AppNavbar from '../AppNavbar';
 
 const ViewStock = () => {
     const { ticker } = useParams();
     const [stockData, setStockData] = useState(null);
     const [showFullDescription, setShowFullDescription] = useState(false);
     const [loading, setLoading] = useState(true);
+    const [historicalData, setHistoricalData] = useState(null);
 
     useEffect(() => {
         if (ticker) {
@@ -30,11 +31,42 @@ const ViewStock = () => {
         } catch (error) {
             console.error(error);
             window.alert('Error. Please try again later.');
+        }
+        try {
+            const response = await fetch(`/api/stocks/historical/${ticker}`);
+            if (!response.ok) {
+                window.alert('Error. Please try again later.');
+                throw new Error('Failed to fetch historical data');
+            }
+            const data = await response.json();
+            setHistoricalData(data);
+        } catch (error) {
+            console.error(error);
+            window.alert('Error. Please try again later.');
         } finally {
             setLoading(false);
-
         }
     };
+
+    const aggregateAndSortData = (data) => {
+        const monthlyAverages = [];
+        const aggregatedData = {};
+        for (const [date, price] of Object.entries(data)) {
+          const month = date.substring(0, 7); // Extract year-month
+          if (!aggregatedData[month]) {
+            aggregatedData[month] = { sum: 0, count: 0 };
+          }
+          aggregatedData[month].sum += price;
+          aggregatedData[month].count++;
+        }
+        for (const [month, { sum, count }] of Object.entries(aggregatedData)) {
+          monthlyAverages.push({ date: month, averagePrice: (sum / count).toFixed(2)});
+        }
+        // Sort data by date
+        monthlyAverages.sort((a, b) => (a.date > b.date ? 1 : -1));
+        return monthlyAverages.map(({ date, averagePrice }) => [date, parseFloat(averagePrice)]);
+      };
+
     const toggleDescription = () => {
         setShowFullDescription(!showFullDescription);
     };
@@ -67,7 +99,7 @@ const ViewStock = () => {
                         <br />
                         <Card className="stock-card">
                             <CardBody>
-                                <CardTitle className="stock-price">Price: ${stockData.profile[0].price.toFixed(2)}</CardTitle>
+                                <CardTitle className="stock-price">Price: <b> ${stockData.profile[0].price.toFixed(2)} </b></CardTitle>
                                 <CardText className="stock-description">
                                     <span className="toggle-description" onClick={toggleDescription}>
                                         {stockData.profile[0].description && (showFullDescription ? (
@@ -87,6 +119,34 @@ const ViewStock = () => {
                             </CardBody>
                         </Card>
 
+                        {historicalData && (
+                    <div style={{ marginTop: '20px' }}>
+                        <h2>Historical Performance</h2>
+                        <Chart
+                            width={'100%'}
+                            height={'400px'}
+                            chartType="LineChart"
+                            loader={<div>Loading Chart</div>}
+                            data={[
+                                ['Month', 'Average Price (USD)'],
+                                ...aggregateAndSortData(historicalData)
+                            ]}
+                            options={{
+                                chart: {
+                                    title: 'Stock Price',
+                                },
+                                hAxis: {
+                                    title: 'Month',
+                                },
+                                vAxis: {
+                                    title: 'Average Price (USD)',
+                                },
+                            }}
+                            rootProps={{ 'data-testid': '1' }}
+                        />
+                    </div>
+            )}
+
                         <h2 className="news-heading">{stockData.news && stockData.news.results.length > 1 ? 'News' : "No stock news available"}</h2>
                         {stockData.news ? (
                             stockData.news.results.map(newsItem => (
@@ -105,6 +165,8 @@ const ViewStock = () => {
                     </div>
                 ) : <h2>No data for {ticker}</h2>}
             </Container>
+
+            
         </div>
     );
 };
