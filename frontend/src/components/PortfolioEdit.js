@@ -86,7 +86,7 @@ const PortfolioEdit = () => {
 
   };
 
-  const getStockPrices = (tickers) => {
+  const getStockPrices = async (tickers) => {
     setLoading(true);
     const tickersString = tickers.join(',');
     fetch(`/api/prices/${tickersString}`)
@@ -248,7 +248,7 @@ const PortfolioEdit = () => {
                 <th>Percentage of Portfolio</th>
                 <th>Action</th>
               </tr>
-            </thead>
+            </thead>w
             <tbody>
               {Object.entries(portfolio.stockMap).map(([ticker, quantity]) => (
                 <tr key={ticker}>
