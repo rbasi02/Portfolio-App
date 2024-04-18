@@ -11,7 +11,6 @@ import CreatePortfolio from './components/CreatePortfolio';
 import { useCookies } from 'react-cookie';
 import { Col, Button, Spinner } from 'reactstrap';
 import AppNavbar from './components/AppNavbar';
-import StockChart from './components/StockChart/StockChart';
 
 export const UserContext = createContext();
 
@@ -78,7 +77,6 @@ const App = () => {
           <Route path='/stock/:ticker' element={<ViewStock />} />
           <Route path='/stocks' element={<StockList />} />
           <Route path='/createportfolio' element={<CreatePortfolio />} />
-          <Route path='/chart' element={<StockChart />} />
         </Routes>
         {loading && (
           <Col lg="12" className="text-center">

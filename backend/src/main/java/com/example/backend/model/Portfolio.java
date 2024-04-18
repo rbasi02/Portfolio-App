@@ -127,6 +127,21 @@ public class Portfolio {
         calculateValue();
     }
 
+    public void addStock(String ticker, double quantity) {
+        // Check if the stock ticker already exists in the portfolio
+        if (stockMap.containsKey(ticker)) {
+            // If the stock already exists, update its quantity by adding the new quantity
+            double currentQuantity = stockMap.get(ticker);
+            stockMap.put(ticker, currentQuantity + quantity);
+        } else {
+            // If the stock doesn't exist, add it to the portfolio with the specified quantity
+            stockMap.put(ticker, quantity);
+        }
+
+        // Recalculate the portfolio value after adding the stock
+        calculateValue();
+    }
+
     public Portfolio(){}
 
 }

@@ -30,6 +30,29 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"]
 )
+
+def plot_portfolio_composition(ticks, weights, plot_name):
+
+    x = dict()
+    for i in range(len(ticks)):
+        x[ticks[i]] = weights[i]
+
+    color_list = [ "olive", "yellowgreen", "lime", "chartreuse", "springgreen", "lightgreen", "darkseagreen",
+                "seagreen", "green", "darkgreen"]
+
+    plot_data = pd.Series(x).reset_index(name='value').rename(columns={'index': 'stock'})
+    plot_data['angle'] = plot_data['value'] / plot_data['value'].sum() * 2 * math.pi
+    plot_data['color'] = color_list[0:len(weights)]
+    p = figure(plot_height=250, plot_width=250, title=plot_name, toolbar_location=None,
+                    tools="hover", tooltips="@stock: @value{%0.1f}", x_range=(-0.5, 1.0))
+    p.wedge(x=0, y=1, radius=0.4, start_angle=cumsum('angle', include_zero=True), end_angle=cumsum('angle'),
+                line_color="white", color='color', source=plot_data)
+    p.axis.axis_label = None
+    p.axis.visible = False
+    p.grid.grid_line_color = None
+    p.outline_line_color = None
+
+    return p
     
 
 
@@ -151,6 +174,65 @@ async def main(tickers: str, risk: int):
     else:
         for i in range(len(tickers_arr)):
             x[tickers_arr[i]] = max_sr_w[i]
+            
+    
+    ## PLOTS
+
+    # Modern Portfolio Theory: the efficient frontier
+    p = figure(plot_height=700, plot_width=770, title="Efficient frontier. Simulations: " + str(num_port),
+            tools='box_zoom,wheel_zoom,reset', toolbar_location='above')
+    p.add_tools(CrosshairTool(line_alpha=1, line_color='lightgray', line_width=1))
+    p.add_tools(HoverTool(tooltips=None))
+    source = ColumnDataSource(data=dict(risk=port_risk, profit=port_returns))
+    p.circle(x='risk', y='profit', source=source, line_alpha=0, hover_color='navy', alpha=0.4, hover_alpha=1, size=8)
+    p.circle(min_var_risk, min_var_ret, color='tomato', legend='Portfolio with minimum variance', size=10)
+    p.circle(max_sr_risk, max_sr_ret, color='orangered', legend='Portfolio with max Sharpe ratio', size=12)
+    p.circle(max_ret_risk, max_ret_ret, color='firebrick', legend='Portfolio with max return', size=9)
+    p.legend.location = "top_left"
+    p.xaxis.axis_label = 'Volatility, or risk (standard deviation)'
+    p.yaxis.axis_label = 'Annual return'
+    p.xaxis[0].formatter = NumeralTickFormatter(format="0.0%")
+    p.yaxis[0].formatter = NumeralTickFormatter(format="0.0%")
+
+    # Portfolio composition. Min variance, max SR, max return
+    
+
+    p_minvar = plot_portfolio_composition(tickers_arr, min_var_w, "Portfolio with minimum variance")
+    p_maxsr = plot_portfolio_composition(tickers_arr, max_sr_w, "Portfolio with max Sharpe ratio")
+    p_maxret = plot_portfolio_composition(tickers_arr, max_ret_w, "Portfolio with max return")
+
+
+    # Stock prices over time
+    color_list = ["olive", "yellowgreen", "lime", "chartreuse", "springgreen", "lightgreen", "darkseagreen",
+                "seagreen", "green", "darkgreen"]
+
+    p_time = figure(plot_height=450, plot_width=675, toolbar_location=None, tools="",
+                    title='Time series of stock prices in time.')
+
+    i = 0
+    val_min_var = 0
+    val_max_shr = 0
+    val_max_ret = 0
+
+    for tick in tickers_arr:
+        p_time.line(range(0, len(price_data[tick])), list(price_data[tick]/(price_data[tick][0])),
+                    color=color_list[i], line_width=1, legend=tickers_arr[i]) 
+
+        val_max_shr += price_data[tick] / (price_data[tick][0]) * max_sr_w[i]
+
+        i += 1
+
+    p_time.line(range(0, len(price_data[tickers_arr[0]])), list(val_max_shr), legend="Portfolio with min SR",
+                color='orangered', line_width=2.5)
+
+    p_time.legend.location = "top_left"
+    p_time.yaxis[0].formatter = NumeralTickFormatter(format="0.0%")
+    p_time.xaxis.axis_label = 'Trading day'
+    p_time.yaxis.axis_label = 'Return'
+
+    # Create dashboard and open new window to show results
+    layout = row([p, column([p_time, row([p_minvar, p_maxsr, p_maxret])])])
+    show(layout)
 
 
     return x
