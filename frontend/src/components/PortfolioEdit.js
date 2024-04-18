@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Button, Container, Form, FormGroup, Input, Label, Table, Modal, ModalBody, ModalFooter, ModalHeader, Spinner } from 'reactstrap';
-import AppNavbar from './AppNavbar';
 import { useCookies } from 'react-cookie';
 
 const PortfolioEdit = () => {
@@ -113,10 +112,12 @@ const PortfolioEdit = () => {
       fetch(`/api/price/${newStockTicker}`)
         .then(response => response.json())
         .then(data => {
+          console.log("data = ");
           console.log(data);
           if (data.name === null) {
             setNewStockName("No stock found.");
             setNewStockValid(false);
+            
           }
           else {
             setNewStockName(data.name);
@@ -130,6 +131,10 @@ const PortfolioEdit = () => {
           console.error('Error fetching stock price:', error);
         })
       : console.log("no ticker");
+      
+      console.log("-------")
+      console.log(newStockName);
+      console.log(newStockPrice)
   };
 
 
@@ -200,7 +205,6 @@ const PortfolioEdit = () => {
                   name="newStockName"
                   id="newStockName"
                   value={newStockName}
-                  onChange={(e) => setNewStockName(e.target.value)}
                 />
                 </FormGroup>
                 <FormGroup>
@@ -210,7 +214,6 @@ const PortfolioEdit = () => {
                   name="newStockPrice"
                   id="newStockPrice"
                   value={newStockPrice}
-                  onChange={(e) => setNewStockPrice(e.target.value)}
                 />
               </FormGroup>
               <FormGroup>
@@ -248,7 +251,7 @@ const PortfolioEdit = () => {
                 <th>Percentage of Portfolio</th>
                 <th>Action</th>
               </tr>
-            </thead>w
+            </thead>
             <tbody>
               {Object.entries(portfolio.stockMap).map(([ticker, quantity]) => (
                 <tr key={ticker}>

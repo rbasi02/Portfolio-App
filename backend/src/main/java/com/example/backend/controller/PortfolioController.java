@@ -145,4 +145,18 @@ public class PortfolioController {
         System.out.println(updatedStockMap);
         return updatedStockMap;
     }
+
+    @PostMapping("/portfolio/{id}/add")
+    public ResponseEntity<String> addStockToPortfolio (@PathVariable Long id, @RequestParam String stockTicker, @RequestParam double stockQuantity) {
+        try {
+            Optional<Portfolio> portfolio = portfolioRepository.findById(id);
+            // Call your service method to add the stock to the portfolio
+
+            portfolio.get().addStock(stockTicker, stockQuantity);
+            return ResponseEntity.ok("Stock added successfully to portfolio");
+        } catch (Exception e) {
+            // If an error occurs during addition of the stock
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error adding stock to portfolio: " + e.getMessage());
+        }
+    }
 }

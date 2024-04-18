@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
-import { Container, Card, CardText, CardBody, CardTitle, Spinner } from 'reactstrap';
+import { Container, Card, CardText, CardBody, CardTitle, Spinner, Modal, ModalHeader, ModalBody, ModalFooter, Button, FormGroup, Label, Input } from 'reactstrap';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faAngleDown, faAngleUp } from '@fortawesome/free-solid-svg-icons';
 import { Chart } from 'react-google-charts';
@@ -12,10 +12,15 @@ const ViewStock = () => {
     const [showFullDescription, setShowFullDescription] = useState(false);
     const [loading, setLoading] = useState(true);
     const [historicalData, setHistoricalData] = useState(null);
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [selectedPortfolio, setSelectedPortfolio] = useState('');
+    const [quantity, setQuantity] = useState(0);
+    const [portfolios, setPortfolios] = useState([]);
 
     useEffect(() => {
         if (ticker) {
             fetchStockData();
+            fetchPortfolios();
         }
     }, [ticker]);
 
@@ -48,6 +53,22 @@ const ViewStock = () => {
         }
     };
 
+    const fetchPortfolios = async () => {
+        try {
+            const response = await fetch('/api/portfolios');
+            if (!response.ok) {
+                window.alert('Error. Please try again later.');
+                throw new Error('Failed to fetch portfolios');
+            }
+            const data = await response.json();
+            setPortfolios(data);
+        } catch (error) {
+            console.error(error);
+            window.alert('Error. Please try again later.');
+        }
+    };
+
+
     const aggregateAndSortData = (data) => {
         const monthlyAverages = [];
         const aggregatedData = {};
@@ -70,6 +91,28 @@ const ViewStock = () => {
     const toggleDescription = () => {
         setShowFullDescription(!showFullDescription);
     };
+
+    const handleAddStock = () => {
+        setIsModalOpen(true);
+    };
+
+    const handleModalToggle = () => {
+        setIsModalOpen(!isModalOpen);
+    };
+
+    const handlePortfolioChange = (event) => {
+        setSelectedPortfolio(event.target.value);
+    };
+
+    const handleQuantityChange = (event) => {
+        setQuantity(event.target.value);
+    };
+
+    const handleSubmit = () => {
+        // Send request to backend to add stock to selected portfolio
+        // You can use fetch or any HTTP client library for this
+    };
+
 
     if (loading) {
         return (
@@ -96,6 +139,7 @@ const ViewStock = () => {
                             )}
                             <h1 className="company-name">{stockData.profile[0].companyName}</h1>
                         </div>
+                        <button onClick={handleAddStock}>Add Stock</button>
                         <br />
                         <Card className="stock-card">
                             <CardBody>
@@ -166,7 +210,29 @@ const ViewStock = () => {
                 ) : <h2>No data for {ticker}</h2>}
             </Container>
 
-            
+            <Modal isOpen={isModalOpen} toggle={handleModalToggle}>
+                <ModalHeader toggle={handleModalToggle}>Add Stock</ModalHeader>
+                <ModalBody>
+                    <FormGroup>
+                        <Label for="portfolioSelect">Select Portfolio</Label>
+                        <Input type="select" name="portfolioSelect" id="portfolioSelect" value={selectedPortfolio} onChange={handlePortfolioChange}>
+                            <option value="">Select a portfolio...</option>
+                            {/* Map over portfolios to generate options */}
+                            {portfolios.map(portfolio => (
+                                <option key={portfolio.id} value={portfolio.id}>{portfolio.name}</option>
+                            ))}
+                        </Input>
+                    </FormGroup>
+                    <FormGroup>
+                        <Label for="quantityInput">Quantity</Label>
+                        <Input type="number" name="quantityInput" id="quantityInput" value={quantity} onChange={handleQuantityChange} />
+                    </FormGroup>
+                </ModalBody>
+                <ModalFooter>
+                    <Button color="primary" onClick={handleSubmit}>Add</Button>
+                    <Button color="secondary" onClick={handleModalToggle}>Cancel</Button>
+                </ModalFooter>
+            </Modal>
         </div>
     );
 };
