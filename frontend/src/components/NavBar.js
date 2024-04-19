@@ -31,7 +31,7 @@ const NavBar = () => {
             <NavLink onClick={logout}>Logout</NavLink>
           </NavItem>
           <NavItem>
-            <NavLink href="https://campus.cs.le.ac.uk/gitlab/rb557/project">GitLab</NavLink>
+            <NavLink href="https://campus.cs.le.ac.uk/gitlab/ug_project/23-24/rb557">GitLab</NavLink>
           </NavItem>
         </Nav>
       </Collapse>
