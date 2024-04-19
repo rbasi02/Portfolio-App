@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Card, CardBody, CardHeader, CardText, Container, Button, Spinner } from 'reactstrap';
+import { Card, CardBody, CardHeader, CardText, Container, Button, Spinner, CardFooter } from 'reactstrap';
 import { useNavigate, Link } from 'react-router-dom';
 import { useCookies } from 'react-cookie';
 
@@ -81,6 +81,7 @@ const SelectPortfolio = () => {
             <CardHeader className="d-flex justify-content-between align-items-center">
               <h3 className="card-title">{portfolio.name}</h3>
               <div className='d-flex justify-content-between'>
+                <Button onClick={() => handleCardClick(portfolio.id)}>View</Button>
                 <Button color='primary' className='mx-2' onClick={() => handleEditClick(portfolio.id)}>Edit</Button>
                 <Button color='danger' onClick={() => handleDeleteClick(portfolio.id)}>Delete</Button>
               </div>
