@@ -20,6 +20,8 @@ const PortfolioEdit = () => {
   const [cookies] = useCookies(['XSRF-TOKEN']);
   const [loading, setLoading] = useState(false);
   const [modal, setModal] = useState(false);
+  const [saveEnabled, setSaveEnabled] = useState(false); // State to control the Save button
+
 
   const toggle = () => setModal(!modal);
 
@@ -105,29 +107,37 @@ const PortfolioEdit = () => {
   };
 
   const getNewStockPrice = () => {
-    setLoading(true);
-    newStockTicker ?
+    setNewStockValid(false);
+    if (newStockTicker) {
+      setLoading(true);
       fetch(`/api/price/${newStockTicker}`)
-        .then(response => response.json())
+        .then(response => {
+          if (!response.ok) {
+            throw new Error('Failed to fetch stock price');
+          }
+          return response.json();
+        })
         .then(data => {
           if (data.name === null) {
             setNewStockName("No stock found.");
             setNewStockValid(false);
-
-          }
-          else {
+          } else {
             setNewStockName(data.name);
             setNewStockValid(true);
           }
-
           setNewStockPrice(parseFloat(data.price).toFixed(2));
           setLoading(false);
         })
         .catch(error => {
           console.error('Error fetching stock price:', error);
-        })
-      : console.error("no ticker");
-
+          setLoading(false);
+        });
+    } else {
+      setNewStockName('');
+      setNewStockPrice({});
+      console.error("no ticker");
+      setLoading(false);
+    }
   };
 
 
@@ -160,6 +170,13 @@ const PortfolioEdit = () => {
     navigate('/portfolios');
   };
 
+  // Update the Save button state
+  useEffect(() => {
+    const isPortfolioNotEmpty = Object.keys(portfolio.stockMap).length > 0;
+    const isPortfolioNameNotEmpty = portfolio.name.trim() !== '';
+    setSaveEnabled(isPortfolioNotEmpty && isPortfolioNameNotEmpty);
+  }, [portfolio]);
+
 
   const title = <h2>{id !== "new" ? 'Edit Portfolio' : 'Add Portfolio'}</h2>;
   if (loading & modal === false) {
@@ -179,7 +196,7 @@ const PortfolioEdit = () => {
               id="name"
               value={portfolio.name}
               onChange={handleChange}
-              autoComplete="name"
+              placeholder='Portfolio Name'
             />
           </FormGroup>
           <Button color="primary" onClick={toggle}>
@@ -188,47 +205,57 @@ const PortfolioEdit = () => {
           <hr />
           <Modal isOpen={modal} toggle={toggle}>
             <ModalHeader toggle={toggle}>Add a new stock</ModalHeader>
-            <ModalBody>
-              <FormGroup>
-                <Label for="newStockTicker">Ticker</Label>
-                <Input
-                  type="text"
-                  name="newStockTicker"
-                  id="newStockTicker"
-                  value={newStockTicker}
-                  onBlur={(e) => getNewStockPrice()}
-                  onChange={(e) => setNewStockTicker(e.target.value.toUpperCase())}
-                />
-              </FormGroup>
-              <FormGroup>
-                <Input
-                  disabled
-                  type="text"
-                  name="newStockName"
-                  id="newStockName"
-                  value={newStockName}
-                />
-              </FormGroup>
-              <FormGroup>
-                <Input
-                  disabled
-                  type="number"
-                  name="newStockPrice"
-                  id="newStockPrice"
-                  value={newStockPrice}
-                />
-              </FormGroup>
-              <FormGroup>
-                <Label for="newStockQuantity">Quantity</Label>
-                <Input
-                  type="number"
-                  name="newStockQuantity"
-                  id="newStockQuantity"
-                  value={newStockQuantity}
-                  onChange={(e) => setNewStockQuantity(e.target.value)}
-                />
-              </FormGroup>
-            </ModalBody>
+            {loading ? (
+              <ModalBody className="d-flex justify-content-center align-items-center">
+                <Spinner className=""></Spinner>
+              </ModalBody>
+            ) :
+              (<ModalBody>
+                <FormGroup>
+                  <Label for="newStockTicker">Ticker</Label>
+                  <Input
+                    type="text"
+                    name="newStockTicker"
+                    id="newStockTicker"
+                    value={newStockTicker}
+                    onBlur={(e) => getNewStockPrice()}
+                    onChange={(e) => setNewStockTicker(e.target.value.toUpperCase())}
+                    placeholder='Ticker'
+                  />
+                </FormGroup>
+                <FormGroup>
+                  <Input
+                    disabled
+                    type="text"
+                    name="newStockName"
+                    id="newStockName"
+                    value={newStockName}
+                    placeholder='Stock Name'
+                  />
+                </FormGroup>
+                <FormGroup>
+                  <Input
+                    disabled
+                    type="number"
+                    name="newStockPrice"
+                    id="newStockPrice"
+                    value={newStockPrice}
+                    placeholder='Price'
+                  />
+                </FormGroup>
+                <FormGroup>
+                  <Label for="newStockQuantity">Quantity</Label>
+                  <Input
+                    type="number"
+                    name="newStockQuantity"
+                    id="newStockQuantity"
+                    value={newStockQuantity}
+                    onChange={(e) => setNewStockQuantity(e.target.value)}
+                  />
+                </FormGroup>
+              </ModalBody>)
+            }
+
             <ModalFooter>
               <Button color="primary" disabled={loading || !newStockValid || newStockQuantity <= 0} onClick={() => {
                 handleAddStock();
@@ -272,15 +299,15 @@ const PortfolioEdit = () => {
           </Table>
           <div><b>Total Portfolio Value: ${totalValue.toFixed(2)}</b></div>
 
-            < div > <b>Initial Value: ${portfolio.initialValue}</b></div>
-        
+          < div > <b>Initial Value: ${portfolio.initialValue}</b></div>
+
 
           <hr></hr>
           <FormGroup>
-            <Button color="primary" type="submit">
+            <Button disabled={!saveEnabled} color="primary" type="submit">
               Save
             </Button>{" "}
-            <Button color="danger" tag={Link} to="/portfolios">
+            <Button tag={Link} to="/portfolios">
               Cancel
             </Button>
           </FormGroup>

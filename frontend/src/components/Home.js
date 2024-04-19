@@ -19,11 +19,9 @@ const Home = () => {
 
   const buttons = authenticated && (
     <div className='px-5 mx-5'>
-      {/* First row */}
       <div className="row">
         <div className="col-lg-6 mt-3">
           <Card className="h-100">
-            {/* <CardImg top width="100%" src="https://via.placeholder.com/300" alt="Manage Portfolios" /> */}
             <CardBody>
               <CardTitle tag="h5">Manage Portfolios</CardTitle>
               <CardText>View and edit all created portfolios.</CardText>
@@ -35,7 +33,6 @@ const Home = () => {
         </div>
         <div className="col-lg-6 mt-3">
           <Card className="h-100">
-            {/* <CardImg top width="100%" src="https://via.placeholder.com/300" alt="New Portfolio" /> */}
             <CardBody>
               <CardTitle tag="h5">View Portfolio</CardTitle>
               <CardText>Choose a portfolio to view, see its stock allocation and how it is performing</CardText>
@@ -46,11 +43,9 @@ const Home = () => {
           </Card>
         </div>
       </div>
-      {/* Second row */}
       <div className="row mt-3">
         <div className="col-lg-6 mt-3">
           <Card className="h-100">
-            {/* <CardImg top width="100%" src="https://via.placeholder.com/300" alt="Stock List" /> */}
             <CardBody>
               <CardTitle tag="h5">Stock Search</CardTitle>
               <CardText>
@@ -64,7 +59,6 @@ const Home = () => {
         </div>
         <div className="col-lg-6 mt-3">
           <Card className="h-100">
-            {/* <CardImg top width="100%" src="https://via.placeholder.com/300" alt="Create Portfolio" /> */}
             <CardBody>
               <CardTitle tag="h5">Create Portfolio</CardTitle>
               <CardText>
