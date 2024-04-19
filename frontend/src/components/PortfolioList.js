@@ -54,7 +54,7 @@ const PortfolioList = () => {
   const portfolioList = portfolios.map(portfolio => {
     return <tr key={portfolio.id}>
       <td style={{ whiteSpace: 'nowrap' }}>{portfolio.name}</td>
-      <td style={{ whiteSpace: 'nowrap' }}>${portfolio.value.toFixed(2)}</td>
+      <td style={{ whiteSpace: 'nowrap' }}>${portfolio.currentValue.toFixed(2)}</td>
       <td style={{ whiteSpace: 'nowrap' }}>
         {Object.keys(portfolio.stockMap).map((stockSymbol, index) => (
           <span key={index}>{stockSymbol}{index < Object.keys(portfolio.stockMap).length - 1 ? ', ' : ''}</span>
