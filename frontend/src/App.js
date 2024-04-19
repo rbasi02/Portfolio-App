@@ -6,11 +6,11 @@ import PortfolioList from './components/PortfolioList';
 import Home from './components/Home';
 import NewPortfolio from './components/NewPortfolio';
 import ViewStock from './components/ViewStock/ViewStock';
-import StockList from './components/StockList';
 import CreatePortfolio from './components/CreatePortfolio';
 import { useCookies } from 'react-cookie';
 import { Col, Button, Spinner } from 'reactstrap';
 import AppNavbar from './components/AppNavbar';
+import StockSearch from './components/StockSearch';
 
 export const UserContext = createContext();
 
@@ -75,8 +75,8 @@ const App = () => {
           <Route path='/portfolios/:id' element={<PortfolioEdit />} />
           <Route path='/newportfolio' element={<NewPortfolio />} />
           <Route path='/stock/:ticker' element={<ViewStock />} />
-          <Route path='/stocks' element={<StockList />} />
           <Route path='/createportfolio' element={<CreatePortfolio />} />
+          <Route path='/search' element={<StockSearch />} />
         </Routes>
         {loading && (
           <Col lg="12" className="text-center">

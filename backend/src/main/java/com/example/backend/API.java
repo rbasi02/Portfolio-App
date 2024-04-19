@@ -7,6 +7,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.data.util.Pair;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
@@ -265,5 +266,30 @@ public class API {
         }
         System.out.println(stockDataMap);
         return stockDataMap;
+    }
+
+    public static ResponseEntity<?> search(String query, String exchange) {
+        String request = "";
+        if (exchange.toLowerCase().equals("all")) {
+            request = "https://financialmodelingprep.com/api/v3/search?query=" + query + "&apikey=" + FMP_key;
+            System.out.println("exchange is all");
+        }
+        else {
+            request = "https://financialmodelingprep.com/api/v3/search?query=" + query + "&exchange=" + exchange + "&apikey=" + FMP_key;
+            System.out.println("exchange is + " + exchange);
+        }
+
+        RestTemplate restTemplate = new RestTemplate();
+
+        try {
+            ResponseEntity<String> response = restTemplate.getForEntity(request, String.class);
+            if (response.getStatusCode() == HttpStatus.OK) {
+                return ResponseEntity.ok(response.getBody());
+            } else {
+                return ResponseEntity.status(response.getStatusCode()).body(response.getBody());
+            }
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Failed to fetch stock data");
+        }
     }
 }

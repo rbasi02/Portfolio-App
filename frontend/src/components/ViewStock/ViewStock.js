@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { Container, Card, CardText, CardBody, CardTitle, Spinner, Modal, ModalHeader, ModalBody, ModalFooter, Button, FormGroup, Label, Input } from 'reactstrap';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faAngleDown, faAngleUp } from '@fortawesome/free-solid-svg-icons';
+import { faAngleDown, faAngleUp, faPlusCircle } from '@fortawesome/free-solid-svg-icons';
 import { Chart } from 'react-google-charts';
 import './ViewStock.css';
 
@@ -24,6 +24,7 @@ const ViewStock = () => {
         }
     }, [ticker]);
 
+    // Fetch stock data
     const fetchStockData = async () => {
         try {
             const response = await fetch(`/api/stock/${ticker}`);
@@ -53,6 +54,7 @@ const ViewStock = () => {
         }
     };
 
+    // Fetch portfolios
     const fetchPortfolios = async () => {
         try {
             const response = await fetch('/api/portfolios');
@@ -68,66 +70,86 @@ const ViewStock = () => {
         }
     };
 
-
+    // Aggregate and sort data
     const aggregateAndSortData = (data) => {
         const monthlyAverages = [];
         const aggregatedData = {};
         for (const [date, price] of Object.entries(data)) {
-          const month = date.substring(0, 7); // Extract year-month
-          if (!aggregatedData[month]) {
-            aggregatedData[month] = { sum: 0, count: 0 };
-          }
-          aggregatedData[month].sum += price;
-          aggregatedData[month].count++;
+            const month = date.substring(0, 7); // Extract year-month
+            if (!aggregatedData[month]) {
+                aggregatedData[month] = { sum: 0, count: 0 };
+            }
+            aggregatedData[month].sum += price;
+            aggregatedData[month].count++;
         }
         for (const [month, { sum, count }] of Object.entries(aggregatedData)) {
-          monthlyAverages.push({ date: month, averagePrice: (sum / count).toFixed(2)});
+            monthlyAverages.push({ date: month, averagePrice: (sum / count).toFixed(2) });
         }
         // Sort data by date
         monthlyAverages.sort((a, b) => (a.date > b.date ? 1 : -1));
         return monthlyAverages.map(({ date, averagePrice }) => [date, parseFloat(averagePrice)]);
-      };
+    };
 
+    // Toggle description
     const toggleDescription = () => {
         setShowFullDescription(!showFullDescription);
     };
 
+    // Handle add stock
     const handleAddStock = () => {
         setIsModalOpen(true);
     };
 
+    // Handle modal toggle
     const handleModalToggle = () => {
         setIsModalOpen(!isModalOpen);
+        setSelectedPortfolio('');
+        setQuantity(0);
     };
 
+    // Handle portfolio change
     const handlePortfolioChange = (event) => {
         setSelectedPortfolio(event.target.value);
     };
 
+    // Handle quantity change
     const handleQuantityChange = (event) => {
         setQuantity(event.target.value);
     };
 
-    const handleSubmit = () => {
-        // Send request to backend to add stock to selected portfolio
-        // You can use fetch or any HTTP client library for this
+    // Handle submit
+    const handleSubmit = async () => {
+        try {
+            const response = await fetch(`/api/portfolio/${selectedPortfolio}/add?stockTicker=${ticker}&stockQuantity=${quantity}`, {
+                method: 'POST'
+            });
+            if (!response.ok) {
+                throw new Error('Failed to add stock to portfolio');
+            }
+            // Assuming success, you may want to handle it accordingly
+            window.alert('Stock added successfully to portfolio');
+            handleModalToggle(); // Close the modal after successful addition
+        } catch (error) {
+            console.error(error);
+            window.alert('Error adding stock to portfolio. Please try again later.');
+        }
     };
 
-
+    // Render loading spinner
     if (loading) {
         return (
             <div>
                 <Container className="view-stock-container">
-                    <div className="stock-info">
-                        <img className="stock-icon" />
+                    <div>
+                        <Spinner/>
                         <h1 className="company-name">Loading...</h1>
                     </div>
-                    <Spinner>Loading...</Spinner>
                 </Container>
             </div>
         )
     }
 
+    // Render stock data
     return (
         <div>
             <Container className="view-stock-container">
@@ -139,11 +161,13 @@ const ViewStock = () => {
                             )}
                             <h1 className="company-name">{stockData.profile[0].companyName}</h1>
                         </div>
-                        <button onClick={handleAddStock}>Add Stock</button>
-                        <br />
+                        <Button className="add-stock-btn" size='lg' color='primary' onClick={handleAddStock}>
+                            <FontAwesomeIcon icon={faPlusCircle} className="mr-2" /> Add Stock to Portfolio
+                        </Button>
+                        <br/>
                         <Card className="stock-card">
                             <CardBody>
-                                <CardTitle className="stock-price">Price: <b> ${stockData.profile[0].price.toFixed(2)} </b></CardTitle>
+                                <CardTitle className="h2"><b> ${stockData.profile[0].price.toFixed(2)} </b></CardTitle>
                                 <CardText className="stock-description">
                                     <span className="toggle-description" onClick={toggleDescription}>
                                         {stockData.profile[0].description && (showFullDescription ? (
@@ -152,45 +176,41 @@ const ViewStock = () => {
                                             <FontAwesomeIcon icon={faAngleDown} />
                                         ))}
                                     </span>
-
                                     {stockData.profile[0].description && (
                                         showFullDescription
                                             ? " " + stockData.profile[0].description
                                             : ` ${stockData.profile[0].description.slice(0, 150)}...`
                                     )}
-
                                 </CardText>
                             </CardBody>
                         </Card>
-
                         {historicalData && (
-                    <div style={{ marginTop: '20px' }}>
-                        <h2>Historical Performance</h2>
-                        <Chart
-                            width={'100%'}
-                            height={'400px'}
-                            chartType="LineChart"
-                            loader={<div>Loading Chart</div>}
-                            data={[
-                                ['Month', 'Average Price (USD)'],
-                                ...aggregateAndSortData(historicalData)
-                            ]}
-                            options={{
-                                chart: {
-                                    title: 'Stock Price',
-                                },
-                                hAxis: {
-                                    title: 'Month',
-                                },
-                                vAxis: {
-                                    title: 'Average Price (USD)',
-                                },
-                            }}
-                            rootProps={{ 'data-testid': '1' }}
-                        />
-                    </div>
-            )}
-
+                            <div className="historical-data">
+                                <h2>Historical Performance</h2>
+                                <Chart
+                                    width={'100%'}
+                                    height={'400px'}
+                                    chartType="LineChart"
+                                    loader={<div>Loading Chart</div>}
+                                    data={[
+                                        ['Month', 'Average Price (USD)'],
+                                        ...aggregateAndSortData(historicalData)
+                                    ]}
+                                    options={{
+                                        chart: {
+                                            title: 'Stock Price',
+                                        },
+                                        hAxis: {
+                                            title: 'Month',
+                                        },
+                                        vAxis: {
+                                            title: 'Average Price (USD)',
+                                        },
+                                    }}
+                                    rootProps={{ 'data-testid': '1' }}
+                                />
+                            </div>
+                        )}
                         <h2 className="news-heading">{stockData.news && stockData.news.results.length > 1 ? 'News' : "No stock news available"}</h2>
                         {stockData.news ? (
                             stockData.news.results.map(newsItem => (
@@ -209,7 +229,6 @@ const ViewStock = () => {
                     </div>
                 ) : <h2>No data for {ticker}</h2>}
             </Container>
-
             <Modal isOpen={isModalOpen} toggle={handleModalToggle}>
                 <ModalHeader toggle={handleModalToggle}>Add Stock</ModalHeader>
                 <ModalBody>
@@ -229,7 +248,7 @@ const ViewStock = () => {
                     </FormGroup>
                 </ModalBody>
                 <ModalFooter>
-                    <Button color="primary" onClick={handleSubmit}>Add</Button>
+                <Button color="primary" onClick={handleSubmit} disabled={quantity <= 0 || selectedPortfolio === ''}>Add</Button>
                     <Button color="secondary" onClick={handleModalToggle}>Cancel</Button>
                 </ModalFooter>
             </Modal>
@@ -238,3 +257,6 @@ const ViewStock = () => {
 };
 
 export default ViewStock;
+
+
+

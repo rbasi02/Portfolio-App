@@ -137,6 +137,7 @@ public class Portfolio {
             // If the stock doesn't exist, add it to the portfolio with the specified quantity
             stockMap.put(ticker, quantity);
         }
+        System.out.println(stockMap);
 
         // Recalculate the portfolio value after adding the stock
         calculateValue();
