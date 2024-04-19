@@ -4,14 +4,15 @@ import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import PortfolioEdit from './components/PortfolioEdit';
 import PortfolioList from './components/PortfolioList';
 import Home from './components/Home';
-import NewPortfolio from './components/NewPortfolio';
 import ViewStock from './components/ViewStock/ViewStock';
 import CreatePortfolio from './components/CreatePortfolio';
 import { useCookies } from 'react-cookie';
 import { Col, Button, Spinner } from 'reactstrap';
-import AppNavbar from './components/AppNavbar';
 import StockSearch from './components/StockSearch';
 import ViewPortfolio from './components/ViewPortfolio/ViewPortfolio';
+import NotFound from './components/NotFound';
+import SelectPortfolio from './components/SelectPortfolio';
+import NavBar from './components/NavBar';
 
 export const UserContext = createContext();
 
@@ -59,17 +60,18 @@ const App = () => {
   return (
     <UserContext.Provider value={{ user, authenticated, logout }}>
       <Router>
-        <AppNavbar />
+        <NavBar />
         <br/>
         <Routes>
           <Route path='/' element={<Home />} />
           <Route path='/portfolios' element={<PortfolioList />} />
           <Route path='/portfolios/:id' element={<PortfolioEdit />} />
           <Route path='/view/:id' element={<ViewPortfolio />} />
-          <Route path='/newportfolio' element={<NewPortfolio />} />
+          <Route path='/view' element={<SelectPortfolio />} />
           <Route path='/stock/:ticker' element={<ViewStock />} />
           <Route path='/createportfolio' element={<CreatePortfolio />} />
           <Route path='/search' element={<StockSearch />} />
+          <Route path='*' element={<NotFound />} />
         </Routes>
         {loading && (
           <Col lg="12" className="text-center">

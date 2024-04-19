@@ -45,13 +45,11 @@ public class API {
             ObjectMapper mapper = new ObjectMapper();
 
             JsonNode root = mapper.readTree(responseStream);
-            System.out.println(root);
 
             Iterator<JsonNode> iterator = root.elements();
             while (iterator.hasNext()) {
                 JsonNode node = iterator.next();
-                System.out.println(node.get("name"));
-                System.out.println(node.get("symbol"));
+
                 simplifiedStock.setName(node.get("name").asText());
                 simplifiedStock.setPrice(Double.valueOf(decfor.format(node.get("price").asDouble())));
                 simplifiedStock.setSymbol(ticker);
@@ -230,7 +228,6 @@ public class API {
         } finally {
             connection.disconnect();
         }
-        System.out.println(stockDataMap);
         return stockDataMap;
     }
 
@@ -238,11 +235,9 @@ public class API {
         String request = "";
         if (exchange.toLowerCase().equals("all")) {
             request = "https://financialmodelingprep.com/api/v3/search?query=" + query + "&apikey=" + FMP_key;
-            System.out.println("exchange is all");
         }
         else {
             request = "https://financialmodelingprep.com/api/v3/search?query=" + query + "&exchange=" + exchange + "&apikey=" + FMP_key;
-            System.out.println("exchange is + " + exchange);
         }
 
         RestTemplate restTemplate = new RestTemplate();

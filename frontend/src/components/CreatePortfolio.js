@@ -9,6 +9,7 @@ import { suggestStocks } from './GetSuggestedStocks';
 
 const CreatePortfolio = () => {
 
+  const [cookies] = useCookies(['XSRF-TOKEN']);
   const [investmentAmount, setInvestmentAmount] = useState('');
   const [totalValue, setTotalValue] = useState(0);
   const initialFormState = {
@@ -25,8 +26,8 @@ const CreatePortfolio = () => {
         <hr></hr>
         <StepWizard>
           <Step1 investmentAmount={investmentAmount} setInvestmentAmount={setInvestmentAmount} portfolio={portfolio} setPortfolio={setPortfolio} />
-          <Step2 investmentAmount={investmentAmount} setInvestmentAmount={setInvestmentAmount} portfolio={portfolio} setPortfolio={setPortfolio} totalValue={totalValue} setTotalValue={setTotalValue} />
-          <Step3 portfolio={portfolio} setPortfolio={setPortfolio} />
+          <Step2 investmentAmount={investmentAmount} setInvestmentAmount={setInvestmentAmount} portfolio={portfolio} setPortfolio={setPortfolio} totalValue={totalValue} setTotalValue={setTotalValue} cookies={cookies}/>
+          <Step3 portfolio={portfolio} setPortfolio={setPortfolio} cookies={cookies} />
         </StepWizard>
       </Container>
     </div>
@@ -65,7 +66,7 @@ const Step1 = ({ investmentAmount, setInvestmentAmount, ...props }) => {
   );
 };
 
-const Step2 = ({ investmentAmount, setInvestmentAmount, portfolio, setPortfolio, totalValue, setTotalValue, ...props }) => {
+const Step2 = ({ investmentAmount, setInvestmentAmount, portfolio, setPortfolio, totalValue, setTotalValue, cookies, ...props }) => {
   const [selectedOption, setSelectedOption] = useState('');
   const [modal, setModal] = useState(false);
   const toggle = () => setModal(!modal);
@@ -102,25 +103,21 @@ const Step2 = ({ investmentAmount, setInvestmentAmount, portfolio, setPortfolio,
       </Modal>
       {/* Conditionally render AI or Manual Input based on user's choice */}
       <hr></hr>
-      {selectedOption === 'ai' && <Step2AI investmentAmount={investmentAmount} setInvestmentAmount={setInvestmentAmount} portfolio={portfolio} setPortfolio={setPortfolio} nextStep={props.nextStep} totalValue={totalValue} setTotalValue={setTotalValue} />}
+      {selectedOption === 'ai' && <Step2AI investmentAmount={investmentAmount} setInvestmentAmount={setInvestmentAmount} portfolio={portfolio} setPortfolio={setPortfolio} nextStep={props.nextStep} totalValue={totalValue} setTotalValue={setTotalValue} cookies={cookies} />}
       {selectedOption === 'manual' && <Step2Manual />}
 
     </div>
   );
 };
 
-function Step2AI({ investmentAmount, setInvestmentAmount, portfolio, setPortfolio, totalValue, setTotalValue, ...props }) {
+function Step2AI({ investmentAmount, setInvestmentAmount, portfolio, setPortfolio, totalValue, setTotalValue, cookies, ...props }) {
 
   const [inputWords, setInputWords] = useState('');
   const [amount, setAmount] = useState(5);
   const [suggestedStocks, setSuggestedStocks] = useState([]);
-  const [cookies] = useCookies(['XSRF-TOKEN']);
   const [loading, setLoading] = useState(false);
   const [risk, setRisk] = useState(2);
 
-  useEffect(() => {
-    console.log("RISK = " + risk);
-  }, [risk]);
 
   const handleInputChange = (e) => {
     setInputWords(e.target.value);
@@ -135,7 +132,6 @@ function Step2AI({ investmentAmount, setInvestmentAmount, portfolio, setPortfoli
 
     stocks.forEach(stock => {
       totalValue += stock.price * stock.quantity;
-      console.log(totalValue);
     });
 
     setTotalValue(totalValue);
@@ -173,7 +169,6 @@ function Step2AI({ investmentAmount, setInvestmentAmount, portfolio, setPortfoli
       });
       if (response.ok) {
         const updatedStockMap = await response.json();
-        console.log('Updated Stock Map:', updatedStockMap);
         setSuggestedStocks(updatedStockMap);
         calculatePortfolioValue(updatedStockMap);
 
@@ -188,7 +183,6 @@ function Step2AI({ investmentAmount, setInvestmentAmount, portfolio, setPortfoli
       window.alert('Error. Please try again later.');
       setLoading(false);
     }
-    console.log(suggestedStocks);
   }
 
 
@@ -198,7 +192,6 @@ function Step2AI({ investmentAmount, setInvestmentAmount, portfolio, setPortfoli
       return map;
     }, {});
     
-    console.log(stockMap);
     // Set the portfolio with both stockMap and value
     const updatedPortfolio = {
       ...portfolio,
@@ -207,7 +200,6 @@ function Step2AI({ investmentAmount, setInvestmentAmount, portfolio, setPortfoli
     };
     // Update the portfolio state
     setPortfolio(updatedPortfolio);
-    console.log(updatedPortfolio);
     // Move to the next step
     props.nextStep();
   };
@@ -291,7 +283,7 @@ function Step2AI({ investmentAmount, setInvestmentAmount, portfolio, setPortfoli
       </Table>
       <div><b>Total Portfolio Value: ${totalValue.toFixed(2)}</b></div>
       <hr></hr>
-      <Button color='primary' disabled={suggestedStocks.length === 0} onClick={generatePortfolioAI}>Generate Portfolio</Button>
+      <Button color='primary' size='lg' disabled={suggestedStocks.length === 0} onClick={generatePortfolioAI}>Next</Button>
 
     </div>
   );
@@ -309,13 +301,11 @@ function Step2Manual() {
   );
 }
 
-function Step3({ portfolio, setPortfolio, ...props }) {
+function Step3({ portfolio, setPortfolio, cookies, ...props }) {
   const navigate = useNavigate();
-  const cookies = useCookies();
 
   // Placeholder function to handle saving portfolio
   const handleSave = async () => {
-    console.log(portfolio);
     // Perform actions to save portfolio object and send it to backend
     await fetch(`/api/portfolio`, {
       method: 'POST',
@@ -357,7 +347,7 @@ function Step3({ portfolio, setPortfolio, ...props }) {
           </InputGroup>
         </FormGroup>
       </Form>
-      <Button disabled={!portfolio.name} color="primary" onClick={handleSave}>Next</Button>
+      <Button disabled={!portfolio.name} color="primary" onClick={handleSave}>Save</Button>
     </div>
   );
 };
