@@ -18,64 +18,69 @@ const Home = () => {
   );
 
   const buttons = authenticated && (
-    <>
-      <Col lg="3" md="6" sm="12" className="mb-4">
-        <Card className="h-100">
-          {/* <CardImg top width="100%" src="https://via.placeholder.com/300" alt="Manage Portfolios" /> */}
-          <CardBody>
-            <CardTitle tag="h5">Manage Portfolios</CardTitle>
-            <CardText>View and edit all created portfolios.</CardText>
-          </CardBody>
-          <CardFooter>
-            <Link to="/portfolios" className="w-100 btn btn-primary btn-block">Manage</Link>
-          </CardFooter>
-        </Card>
-      </Col>
-      <Col lg="3" md="6" sm="12" className="mb-4">
-        <Card className="h-100">
-          {/* <CardImg top width="100%" src="https://via.placeholder.com/300" alt="New Portfolio" /> */}
-          <CardBody>
-            <CardTitle tag="h5">View Portfolio</CardTitle>
-            <CardText>Choose a portfolio to view, see its stock allocation and how it is performing</CardText>
-          </CardBody>
-          <CardFooter>
-            <Link to="/view" className="w-100 btn btn-primary btn-block">Choose</Link>
-          </CardFooter>
-        </Card>
-      </Col>
-      <Col lg="3" md="6" sm="12" className="mb-4">
-        <Card className="h-100">
-          {/* <CardImg top width="100%" src="https://via.placeholder.com/300" alt="Stock List" /> */}
-          <CardBody>
-            <CardTitle tag="h5">Stock Search</CardTitle>
-            <CardText>
-              Search through all stocks, and sort by stock exchanges.
-            </CardText>
-          </CardBody>
-          <CardFooter>
-            <Link to="/search" className="w-100 btn btn-primary btn-block">View</Link>
-          </CardFooter>
-        </Card>
-      </Col>
-      <Col lg="3" md="6" sm="12" className="mb-4">
-        <Card className="h-100">
-          {/* <CardImg top width="100%" src="https://via.placeholder.com/300" alt="Create Portfolio" /> */}
-          <CardBody>
-            <CardTitle tag="h5">Create Portfolio</CardTitle>
-            <CardText>
-              Create a portfolio using LLM generation or by manually entering tickers, Modern Portfolio Theory can be applied to the chosen portfolio to determine portfolio allocation.
-            </CardText>
-          </CardBody>
-          <CardFooter>
-            <Link to="/createportfolio" className="w-100 btn btn-primary btn-block">Create</Link>
-          </CardFooter>
-        </Card>
-      </Col>
-      {/* <Col lg="12" className="text-center mt-4">
-        <Button color="danger" onClick={logout}>Logout</Button>
-      </Col> */}
-    </>
+    <div className='px-5 mx-5'>
+      {/* First row */}
+      <div className="row">
+        <div className="col-lg-6 mt-3">
+          <Card className="h-100">
+            {/* <CardImg top width="100%" src="https://via.placeholder.com/300" alt="Manage Portfolios" /> */}
+            <CardBody>
+              <CardTitle tag="h5">Manage Portfolios</CardTitle>
+              <CardText>View and edit all created portfolios.</CardText>
+            </CardBody>
+            <CardFooter>
+              <Link to="/portfolios" className="p-3 w-100 btn btn-primary btn-block">Manage</Link>
+            </CardFooter>
+          </Card>
+        </div>
+        <div className="col-lg-6 mt-3">
+          <Card className="h-100">
+            {/* <CardImg top width="100%" src="https://via.placeholder.com/300" alt="New Portfolio" /> */}
+            <CardBody>
+              <CardTitle tag="h5">View Portfolio</CardTitle>
+              <CardText>Choose a portfolio to view, see its stock allocation and how it is performing</CardText>
+            </CardBody>
+            <CardFooter>
+              <Link to="/view" className="p-3 w-100 btn btn-primary btn-block">Choose</Link>
+            </CardFooter>
+          </Card>
+        </div>
+      </div>
+      {/* Second row */}
+      <div className="row mt-3">
+        <div className="col-lg-6 mt-3">
+          <Card className="h-100">
+            {/* <CardImg top width="100%" src="https://via.placeholder.com/300" alt="Stock List" /> */}
+            <CardBody>
+              <CardTitle tag="h5">Stock Search</CardTitle>
+              <CardText>
+                Search through all stocks, and sort by stock exchanges.
+              </CardText>
+            </CardBody>
+            <CardFooter>
+              <Link to="/search" className="p-3 w-100 btn btn-primary btn-block">View</Link>
+            </CardFooter>
+          </Card>
+        </div>
+        <div className="col-lg-6 mt-3">
+          <Card className="h-100">
+            {/* <CardImg top width="100%" src="https://via.placeholder.com/300" alt="Create Portfolio" /> */}
+            <CardBody>
+              <CardTitle tag="h5">Create Portfolio</CardTitle>
+              <CardText>
+                Create a portfolio using LLM generation or by manually entering tickers, Modern Portfolio Theory can be applied to the chosen portfolio to determine portfolio allocation.
+              </CardText>
+            </CardBody>
+            <CardFooter>
+              <Link to="/createportfolio" className="p-3 w-100 btn btn-primary btn-block">Create</Link>
+            </CardFooter>
+          </Card>
+        </div>
+      </div>
+    </div>
   );
+  
+  
 
 
   if (loading) {
@@ -91,7 +96,7 @@ const Home = () => {
 
   return (
     <div>
-      <Container fluid>
+      <Container fluid className='text-center'>
         {message}
         <Row className="justify-content-center">
           {buttons}

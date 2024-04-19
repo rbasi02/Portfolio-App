@@ -34,7 +34,6 @@ const PortfolioEdit = () => {
         })
         .then(data => {
           setPortfolio(data);
-          console.log(data);
           getStockPrices(Object.keys(data.stockMap));
         })
         .catch(error => {

@@ -62,10 +62,8 @@ const PortfolioList = () => {
         <br />
       </td>
       <td>
-        <ButtonGroup>
-          <Button size="sm" color="primary" tag={Link} to={"/portfolios/" + portfolio.id}>Edit</Button>
-          <Button size="sm" color="danger" onClick={() => remove(portfolio.id)}>Delete</Button>
-        </ButtonGroup>
+          <Button className='mx-1' color="primary" tag={Link} to={"/portfolios/" + portfolio.id}>Edit</Button>
+          <Button color="danger" onClick={() => remove(portfolio.id)}>Delete</Button>
       </td>
     </tr>
   });
