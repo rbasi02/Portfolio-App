@@ -47,13 +47,13 @@ const Home = () => {
         <Card className="h-100">
           <CardImg top width="100%" src="https://via.placeholder.com/300" alt="Stock List" />
           <CardBody>
-            <CardTitle tag="h5">Stock List</CardTitle>
+            <CardTitle tag="h5">Stock Search</CardTitle>
             <CardText>
-              View a list of all stocks, search through them, and sort by stock exchanges. Click on a stock to view information.
+              Search through all stocks, and sort by stock exchanges.
             </CardText>
           </CardBody>
           <CardFooter>
-            <Link to="/stocks" className="btn btn-primary btn-block">View</Link>
+            <Link to="/search" className="btn btn-primary btn-block">View</Link>
           </CardFooter>
         </Card>
       </Col>

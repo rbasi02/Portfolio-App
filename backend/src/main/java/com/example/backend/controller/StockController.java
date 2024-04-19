@@ -1,6 +1,7 @@
 package com.example.backend.controller;
 
 import com.example.backend.API;
+import org.apache.coyote.Response;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -26,6 +27,12 @@ public class StockController {
     public ResponseEntity<?> getHistoricalData(@PathVariable String ticker) throws IOException {
         Map<String, Double> historicalData = API.getHistoricalData(ticker);
         return new ResponseEntity<>(historicalData, HttpStatus.OK);
+    }
+
+    @GetMapping("/search/{query}/{exchange}")
+    public ResponseEntity<?> searchStocks(@PathVariable String query, @PathVariable String exchange) {
+        ResponseEntity<?> responseEntity = API.search(query, exchange);
+        return responseEntity;
     }
 
 }
