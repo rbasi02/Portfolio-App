@@ -326,7 +326,8 @@ function Step3({ portfolio, setPortfolio, ...props }) {
       },
       body: JSON.stringify({
         name: portfolio.name,
-        stockMap: portfolio.stockMap
+        stockMap: portfolio.stockMap,
+        value: 0
       }),
       credentials: 'include'
     });

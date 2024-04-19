@@ -19,6 +19,7 @@
     "react-scripts": "5.0.1",
     "react-step-wizard": "^5.3.11",
     "reactstrap": "^9.2.2",
+    "recharts": "^2.12.5",
     "web-vitals": "^2.1.4"
   },
   "scripts": {
