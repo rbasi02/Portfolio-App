@@ -31,7 +31,11 @@ public class Portfolio {
 
 
 
-    private double value;
+    private double currentValue;
+
+
+
+    private double initialValue;
     public void setUser(User user) {
         this.user = user;
     }
@@ -70,24 +74,32 @@ public class Portfolio {
         this.stockMap = stockMap;
     }
 
-    public double getValue() {
-        calculateValue();
-        return value;
+    public double getInitialValue() {
+        return initialValue;
     }
 
-    public void setValue(double value) {
-        this.value = value;
+    public void setInitialValue(double initialValue) {
+        this.initialValue = initialValue;
+    }
+
+    public double getCurrentValue() {
+        calculateCurrentValue();
+        return currentValue;
+    }
+
+    public void setCurrentValue(double currentValue) {
+        this.currentValue = currentValue;
     }
 
 
-    public void calculateValue() {
+    public void calculateCurrentValue() {
 
         double totalValue = 0.0;
 
         // Check if stockMap is empty
         if (stockMap.isEmpty()) {
             // If stockMap is empty, set portfolio value to 0 and return
-            setValue(totalValue);
+            setCurrentValue(totalValue);
             return;
         }
 
@@ -117,14 +129,15 @@ public class Portfolio {
         }
 
         // Set the calculated total value to the portfolio
-        setValue(totalValue);
+        setCurrentValue(totalValue);
     }
 
 
-    public Portfolio(@NonNull String name, Map<String, Double> stockMap) {
+    public Portfolio(@NonNull String name, Map<String, Double> stockMap, double initialValue) {
         this.name = name;
         this.stockMap = stockMap;
-        calculateValue();
+        this.initialValue = initialValue;
+        calculateCurrentValue();
     }
 
     public void addStock(String ticker, double quantity) {
@@ -139,7 +152,7 @@ public class Portfolio {
         }
 
         // Recalculate the portfolio value after adding the stock
-        calculateValue();
+        calculateCurrentValue();
     }
 
     public Portfolio(){}

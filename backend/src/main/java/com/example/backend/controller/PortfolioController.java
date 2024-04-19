@@ -57,7 +57,7 @@ public class PortfolioController {
 
     // Convert Portfolio to PortfolioDto
     private PortfolioDto convertToDto(Portfolio portfolio) {
-        return new PortfolioDto(portfolio.getId(), portfolio.getName(),portfolio.getStockMap(), portfolio.getValue());
+        return new PortfolioDto(portfolio.getId(), portfolio.getName(),portfolio.getStockMap(), portfolio.getCurrentValue(), portfolio.getInitialValue());
     }
     @PostMapping("/portfolio")
     ResponseEntity<Portfolio> createPortfolio(@Valid @RequestBody PortfolioDto portfolioDto,
@@ -66,7 +66,7 @@ public class PortfolioController {
             log.info("Request to create portfolio: {}", portfolioDto);
             Map<String, Object> details = principal.getAttributes();
             String userId = details.get("sub").toString();
-            Portfolio portfolio = new Portfolio(portfolioDto.getName(), portfolioDto.getStockMap());
+            Portfolio portfolio = new Portfolio(portfolioDto.getName(), portfolioDto.getStockMap(), portfolioDto.getInitialValue());
 
             // check to see if user already exists
             Optional<User> user = userRepository.findById(userId);
@@ -75,9 +75,10 @@ public class PortfolioController {
 
             Portfolio result = portfolioRepository.save(portfolio);
 
+
             return ResponseEntity.created(new URI("/api/portfolio/" + result.getId()))
                     .body(result);
-        } catch (AccessDeniedException e) {
+        } catch (Exception e) {
             // Log the error message when access is denied (403 Forbidden)
             System.out.println("Access denied: {}" + e.getMessage());
             throw e; // Rethrow the exception to propagate it up the call stack
@@ -107,7 +108,7 @@ public class PortfolioController {
 
         portfolio.setStockMap(portfolioDto.getStockMap());
         portfolio.setName(portfolioDto.getName());
-        portfolio.calculateValue();
+        portfolio.calculateCurrentValue();
 
         // Save updated portfolio
         Portfolio result = portfolioRepository.save(portfolio);
@@ -160,7 +161,7 @@ public class PortfolioController {
             if (optionalPortfolio.isPresent()) {
                 Portfolio portfolio = optionalPortfolio.get();
                 portfolio.addStock(stockTicker, stockQuantity);
-                portfolio.calculateValue(); // Recalculate portfolio value after adding the stock
+                portfolio.calculateCurrentValue(); // Recalculate portfolio value after adding the stock
                 Portfolio savedPortfolio = portfolioRepository.save(portfolio);
                 return ResponseEntity.ok(savedPortfolio);
             } else {

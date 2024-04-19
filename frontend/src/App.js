@@ -25,7 +25,7 @@ const App = () => {
 
   useEffect(() => {
     setLoading(true);
-    fetch('api/user', { credentials: 'include' })
+    fetch(`${window.location.origin}/api/user`, { credentials: 'include' })
       .then(response => response.text())
       .then(body => {
         if (body === '') {

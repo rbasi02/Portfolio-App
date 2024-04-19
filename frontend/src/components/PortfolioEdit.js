@@ -6,8 +6,7 @@ import { useCookies } from 'react-cookie';
 const PortfolioEdit = () => {
   const initialFormState = {
     name: '',
-    stockMap: {},
-    value: 0
+    stockMap: {}
   };
   const [portfolio, setPortfolio] = useState(initialFormState);
   const [newStockTicker, setNewStockTicker] = useState('');
@@ -35,6 +34,7 @@ const PortfolioEdit = () => {
         })
         .then(data => {
           setPortfolio(data);
+          console.log(data);
           getStockPrices(Object.keys(data.stockMap));
         })
         .catch(error => {
@@ -58,7 +58,7 @@ const PortfolioEdit = () => {
   useEffect(() => {
     setTotalValue(calculatePortfolioValue());
   }, [newStockPrice, portfolio.stockMap]);
-  
+
   const handleChange = (event) => {
     const { name, value } = event.target;
     setPortfolio({ ...portfolio, [name]: value });
@@ -102,7 +102,7 @@ const PortfolioEdit = () => {
         console.error('Error fetching stock prices:', error);
         setLoading(false);
       });
-      
+
   };
 
   const getNewStockPrice = () => {
@@ -114,13 +114,13 @@ const PortfolioEdit = () => {
           if (data.name === null) {
             setNewStockName("No stock found.");
             setNewStockValid(false);
-            
+
           }
           else {
             setNewStockName(data.name);
             setNewStockValid(true);
           }
-          
+
           setNewStockPrice(parseFloat(data.price).toFixed(2));
           setLoading(false);
         })
@@ -128,27 +128,35 @@ const PortfolioEdit = () => {
           console.error('Error fetching stock price:', error);
         })
       : console.error("no ticker");
-      
+
   };
 
 
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+
+    const method = id !== "new" ? 'PUT' : 'POST';
+    const body = {
+      name: portfolio.name,
+      stockMap: portfolio.stockMap,
+      currentValue: 0
+    };
+    if (method === 'POST') {
+      body.initialValue = totalValue;
+    }
+
     await fetch(`/api/portfolio${id !== "new" ? `/${id}` : ''}`, {
-      method: id !== "new" ? 'PUT' : 'POST',
+      method: method,
       headers: {
         'X-XSRF-TOKEN': cookies['XSRF-TOKEN'],
         'Accept': 'application/json',
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({
-        name: portfolio.name,
-        stockMap: portfolio.stockMap,
-        value: 0
-      }),
+      body: JSON.stringify(body),
       credentials: 'include'
     });
+
     setPortfolio(initialFormState);
     navigate('/portfolios');
   };
@@ -178,7 +186,7 @@ const PortfolioEdit = () => {
           <Button color="primary" onClick={toggle}>
             Add Stock
           </Button>
-          <hr/>
+          <hr />
           <Modal isOpen={modal} toggle={toggle}>
             <ModalHeader toggle={toggle}>Add a new stock</ModalHeader>
             <ModalBody>
@@ -194,15 +202,15 @@ const PortfolioEdit = () => {
                 />
               </FormGroup>
               <FormGroup>
-              <Input
+                <Input
                   disabled
                   type="text"
                   name="newStockName"
                   id="newStockName"
                   value={newStockName}
                 />
-                </FormGroup>
-                <FormGroup>
+              </FormGroup>
+              <FormGroup>
                 <Input
                   disabled
                   type="number"
@@ -223,17 +231,17 @@ const PortfolioEdit = () => {
               </FormGroup>
             </ModalBody>
             <ModalFooter>
-              <Button color="primary" disabled={loading || !newStockValid || newStockQuantity <= 0}  onClick={() => {
+              <Button color="primary" disabled={loading || !newStockValid || newStockQuantity <= 0} onClick={() => {
                 handleAddStock();
                 toggle();
               }}>Add Stock</Button>{' '}
               <Button color="secondary" disabled={loading || !newStockValid} onClick={() => window.open(`/stock/${newStockTicker}`)}>
-                View Stock Information 
+                View Stock Information
               </Button>
               <Button color="danger" onClick={toggle}>
                 Cancel
               </Button>
-              
+
             </ModalFooter>
           </Modal>
           {/* Table rendering logic */}
@@ -264,6 +272,10 @@ const PortfolioEdit = () => {
             </tbody>
           </Table>
           <div><b>Total Portfolio Value: ${totalValue.toFixed(2)}</b></div>
+
+            < div > <b>Initial Value: ${portfolio.initialValue}</b></div>
+        
+
           <hr></hr>
           <FormGroup>
             <Button color="primary" type="submit">
