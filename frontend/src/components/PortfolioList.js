@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Button, ButtonGroup, Container, Label, Table, Spinner } from 'reactstrap';
-import AppNavbar from './AppNavbar';
+import AppNavbar from './NavBar';
 import { Link } from 'react-router-dom';
 import { useCookies } from 'react-cookie';
 
@@ -17,7 +17,6 @@ const PortfolioList = () => {
     fetch('api/portfolios')
       .then(response => response.json())
       .then(data => {
-        console.log(data);
         setPortfolios(data);
         setLoading(false);
       })

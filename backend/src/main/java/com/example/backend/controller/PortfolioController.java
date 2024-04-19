@@ -11,6 +11,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.web.bind.annotation.*;
@@ -60,22 +61,27 @@ public class PortfolioController {
     }
     @PostMapping("/portfolio")
     ResponseEntity<Portfolio> createPortfolio(@Valid @RequestBody PortfolioDto portfolioDto,
-                                      @AuthenticationPrincipal OAuth2User principal) throws URISyntaxException {
-        log.info("Request to create portfolio: {}", portfolioDto);
-        Map<String, Object> details = principal.getAttributes();
-        String userId = details.get("sub").toString();
-        Portfolio portfolio = new Portfolio(portfolioDto.getName(), portfolioDto.getStockMap());
+                                              @AuthenticationPrincipal OAuth2User principal) throws URISyntaxException {
+        try {
+            log.info("Request to create portfolio: {}", portfolioDto);
+            Map<String, Object> details = principal.getAttributes();
+            String userId = details.get("sub").toString();
+            Portfolio portfolio = new Portfolio(portfolioDto.getName(), portfolioDto.getStockMap());
 
-        // check to see if user already exists
-        Optional<User> user = userRepository.findById(userId);
-        portfolio.setUser(user.orElse(new User(userId,
-                details.get("name").toString(), details.get("email").toString())));
+            // check to see if user already exists
+            Optional<User> user = userRepository.findById(userId);
+            portfolio.setUser(user.orElse(new User(userId,
+                    details.get("name").toString(), details.get("email").toString())));
 
-        Portfolio result = portfolioRepository.save(portfolio);
+            Portfolio result = portfolioRepository.save(portfolio);
 
-        return ResponseEntity.created(new URI("/api/portfolio/" + result.getId()))
-                .body(result);
-
+            return ResponseEntity.created(new URI("/api/portfolio/" + result.getId()))
+                    .body(result);
+        } catch (AccessDeniedException e) {
+            // Log the error message when access is denied (403 Forbidden)
+            System.out.println("Access denied: {}" + e.getMessage());
+            throw e; // Rethrow the exception to propagate it up the call stack
+        }
     }
 
     @PutMapping("/portfolio/{id}")
@@ -131,7 +137,6 @@ public class PortfolioController {
     @PostMapping("quantity")
     public List<Map<String, Object>> getQuantities(@RequestBody Map<String, Object> requestData) {
         // Extract data from the request body
-        System.out.println(requestData);
         List<Map<String, Object>> stockMap = (List<Map<String, Object>>) requestData.get("stockMap");
         double spend = Double.parseDouble((String) requestData.get("spend"));
         int risk = (int) requestData.get("risk");
@@ -142,7 +147,6 @@ public class PortfolioController {
         // Update other logic using spend
 
         // Return the updated stockMap
-        System.out.println(updatedStockMap);
         return updatedStockMap;
     }
 
@@ -163,7 +167,6 @@ public class PortfolioController {
                 return ResponseEntity.notFound().build();
             }
         } catch (Exception e) {
-            System.out.println("Error adding stock to portfolio: " + e.getMessage());
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }

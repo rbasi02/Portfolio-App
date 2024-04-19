@@ -34,7 +34,6 @@ const PortfolioEdit = () => {
           return response.json();
         })
         .then(data => {
-          console.log('Portfolio data:', data); 
           setPortfolio(data);
           getStockPrices(Object.keys(data.stockMap));
         })
@@ -112,8 +111,6 @@ const PortfolioEdit = () => {
       fetch(`/api/price/${newStockTicker}`)
         .then(response => response.json())
         .then(data => {
-          console.log("data = ");
-          console.log(data);
           if (data.name === null) {
             setNewStockName("No stock found.");
             setNewStockValid(false);
@@ -130,11 +127,8 @@ const PortfolioEdit = () => {
         .catch(error => {
           console.error('Error fetching stock price:', error);
         })
-      : console.log("no ticker");
+      : console.error("no ticker");
       
-      console.log("-------")
-      console.log(newStockName);
-      console.log(newStockPrice)
   };
 
 
@@ -259,7 +253,7 @@ const PortfolioEdit = () => {
                   <td>{ticker}</td>
                   <td>{quantity}</td>
                   <td>{newStockPrice[ticker] !== undefined ? '$' + newStockPrice[ticker].toFixed(2) : '-'}</td>
-                  <td><td>{((quantity * newStockPrice[ticker]) / totalValue * 100).toFixed(2)}%</td></td>
+                  <td>{((quantity * newStockPrice[ticker]) / totalValue * 100).toFixed(2)}%</td>
                   <td>
                     <Button color="danger" onClick={() => handleRemoveStock(ticker)}>
                       Remove

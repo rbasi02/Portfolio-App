@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useContext } from 'react';
 import { Link } from 'react-router-dom';
 import { Button, Container, Spinner, Card, CardBody, CardImg, CardTitle, CardText, Row, Col, CardFooter } from 'reactstrap';
-import AppNavbar from './AppNavbar';
+import AppNavbar from './NavBar';
 import '../App.css';
 import { UserContext } from '../App';
 
@@ -21,31 +21,31 @@ const Home = () => {
     <>
       <Col lg="3" md="6" sm="12" className="mb-4">
         <Card className="h-100">
-          <CardImg top width="100%" src="https://via.placeholder.com/300" alt="Manage Portfolios" />
+          {/* <CardImg top width="100%" src="https://via.placeholder.com/300" alt="Manage Portfolios" /> */}
           <CardBody>
             <CardTitle tag="h5">Manage Portfolios</CardTitle>
             <CardText>View and edit all created portfolios.</CardText>
           </CardBody>
           <CardFooter>
-            <Link to="/portfolios" className="btn btn-primary btn-block">Manage</Link>
+            <Link to="/portfolios" className="w-100 btn btn-primary btn-block">Manage</Link>
           </CardFooter>
         </Card>
       </Col>
       <Col lg="3" md="6" sm="12" className="mb-4">
         <Card className="h-100">
-          <CardImg top width="100%" src="https://via.placeholder.com/300" alt="New Portfolio" />
+          {/* <CardImg top width="100%" src="https://via.placeholder.com/300" alt="New Portfolio" /> */}
           <CardBody>
-            <CardTitle tag="h5">New Portfolio</CardTitle>
-            <CardText>Create a portfolio using LLM generation.</CardText>
+            <CardTitle tag="h5">View Portfolio</CardTitle>
+            <CardText>Choose a portfolio to view, see its stock allocation and how it is performing</CardText>
           </CardBody>
           <CardFooter>
-            <Link to="/newportfolio" className="btn btn-primary btn-block">Create</Link>
+            <Link to="/view" className="w-100 btn btn-primary btn-block">Choose</Link>
           </CardFooter>
         </Card>
       </Col>
       <Col lg="3" md="6" sm="12" className="mb-4">
         <Card className="h-100">
-          <CardImg top width="100%" src="https://via.placeholder.com/300" alt="Stock List" />
+          {/* <CardImg top width="100%" src="https://via.placeholder.com/300" alt="Stock List" /> */}
           <CardBody>
             <CardTitle tag="h5">Stock Search</CardTitle>
             <CardText>
@@ -53,13 +53,13 @@ const Home = () => {
             </CardText>
           </CardBody>
           <CardFooter>
-            <Link to="/search" className="btn btn-primary btn-block">View</Link>
+            <Link to="/search" className="w-100 btn btn-primary btn-block">View</Link>
           </CardFooter>
         </Card>
       </Col>
       <Col lg="3" md="6" sm="12" className="mb-4">
         <Card className="h-100">
-          <CardImg top width="100%" src="https://via.placeholder.com/300" alt="Create Portfolio" />
+          {/* <CardImg top width="100%" src="https://via.placeholder.com/300" alt="Create Portfolio" /> */}
           <CardBody>
             <CardTitle tag="h5">Create Portfolio</CardTitle>
             <CardText>
@@ -67,7 +67,7 @@ const Home = () => {
             </CardText>
           </CardBody>
           <CardFooter>
-            <Link to="/createportfolio" className="btn btn-primary btn-block">Create</Link>
+            <Link to="/createportfolio" className="w-100 btn btn-primary btn-block">Create</Link>
           </CardFooter>
         </Card>
       </Col>
@@ -88,9 +88,6 @@ const Home = () => {
     );
   }
 
-  else {
-    console.log(authenticated)
-  }
 
   return (
     <div>

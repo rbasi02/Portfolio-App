@@ -9,7 +9,7 @@ import { UserContext } from '../App';
 
 
 
-const AppNavbar = () => {
+const NavBar = () => {
 
   const [isOpen, setIsOpen] = useState(false);
   const [cookies] = useCookies(['XSRF-TOKEN']);
@@ -17,11 +17,16 @@ const AppNavbar = () => {
 
 
   return (
-    <Navbar color="dark" dark expand="md">
-      <NavbarBrand tag={Link} to="/">Home</NavbarBrand>
+    <Navbar
+      color="dark"
+      dark expand="md">
+      <NavbarBrand tag={Link} to="/">Portfolio Management Application</NavbarBrand>
       <NavbarToggler onClick={() => { setIsOpen(!isOpen) }} />
       <Collapse isOpen={isOpen} navbar>
         <Nav className="justify-content-end" style={{ width: "100%" }} navbar>
+          <NavItem>
+            <NavLink tag={Link} to="/">Home</NavLink>
+          </NavItem>
           <NavItem>
             <NavLink onClick={logout}>Logout</NavLink>
           </NavItem>
@@ -34,4 +39,4 @@ const AppNavbar = () => {
   );
 };
 
-export default AppNavbar;
+export default NavBar;
