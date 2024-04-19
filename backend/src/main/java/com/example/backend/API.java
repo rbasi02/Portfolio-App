@@ -125,41 +125,7 @@ public class API {
         return combinedData;
     }
 
-    public static List<SimplifiedStock> getStockByExchange (String exchange) {
-        String financialModelingApiUrl = "https://financialmodelingprep.com/api/v3/symbol/" + exchange + "?apikey=" + FMP_key;
-        RestTemplate restTemplate = new RestTemplate();
-        ResponseEntity<List<Map<String, Object>>> response = restTemplate.exchange(
-                financialModelingApiUrl, HttpMethod.GET, null,
-                new ParameterizedTypeReference<>() {
-                });
 
-        List<Map<String, Object>> stocksData = response.getBody();
-
-        List<SimplifiedStock> simplifiedStocks = new ArrayList<>();
-        if (stocksData != null) {
-            for (Map<String, Object> stockData : stocksData) {
-                try {
-
-                    if (stockData.get("price") != null && Double.parseDouble(stockData.get("price").toString()) > 5) {
-                        if (stockData.containsKey("name") && stockData.get("name").toString() != " ") {
-                            SimplifiedStock simplifiedStock = new SimplifiedStock();
-
-                            simplifiedStock.setSymbol((String) stockData.get("symbol"));
-                            simplifiedStock.setName((String) stockData.get("name"));
-                            simplifiedStock.setPrice(Double.valueOf((stockData.get("price").toString())));
-                            simplifiedStocks.add(simplifiedStock);
-                        }
-                    }
-
-                }
-                catch (Exception e) {
-                    System.out.println(e);
-                }
-            }
-        }
-
-        return simplifiedStocks;
-    }
 
     public static Map<String, Double> getQuantityPercentages(String tickers) {
         String request = "http://localhost:8888/mpt/?tickers=" + tickers;

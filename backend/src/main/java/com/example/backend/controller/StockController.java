@@ -18,10 +18,6 @@ public class StockController {
         return new ResponseEntity<>(API.stockData(ticker), HttpStatus.OK);
     }
 
-    @GetMapping("/stocks/{exchange}")
-    public ResponseEntity<?> getStocksByExchange(@PathVariable String exchange) {
-        return new ResponseEntity<>(API.getStockByExchange(exchange), HttpStatus.OK);
-    }
 
     @GetMapping("/stocks/historical/{ticker}")
     public ResponseEntity<?> getHistoricalData(@PathVariable String ticker) throws IOException {
