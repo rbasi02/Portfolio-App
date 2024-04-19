@@ -232,7 +232,7 @@ async def main(tickers: str, risk: int):
 
     # Create dashboard and open new window to show results
     layout = row([p, column([p_time, row([p_minvar, p_maxsr, p_maxret])])])
-    show(layout)
+   # show(layout)
 
 
     return x

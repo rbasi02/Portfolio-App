@@ -7,11 +7,24 @@ public class PortfolioDto {
     private String name;
     private Map<String, Double> stockMap;
 
+    private double value;
+
 
     public PortfolioDto(Long id, String name, Map<String, Double> stockMap) {
         this.id = id;
         this.name = name;
         this.stockMap = stockMap;
+    }
+
+    public PortfolioDto(Long id, String name, Map<String, Double> stockMap, double value) {
+        this.id = id;
+        this.name = name;
+        this.stockMap = stockMap;
+        this.value = value;
+    }
+
+    public PortfolioDto() {
+
     }
 
 
@@ -34,6 +47,14 @@ public class PortfolioDto {
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public double getValue() {
+        return value;
+    }
+
+    public void setValue(double value) {
+        this.value = value;
     }
 
 }

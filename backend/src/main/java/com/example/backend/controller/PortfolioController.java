@@ -56,7 +56,7 @@ public class PortfolioController {
 
     // Convert Portfolio to PortfolioDto
     private PortfolioDto convertToDto(Portfolio portfolio) {
-        return new PortfolioDto(portfolio.getId(), portfolio.getName(),portfolio.getStockMap());
+        return new PortfolioDto(portfolio.getId(), portfolio.getName(),portfolio.getStockMap(), portfolio.getValue());
     }
     @PostMapping("/portfolio")
     ResponseEntity<Portfolio> createPortfolio(@Valid @RequestBody PortfolioDto portfolioDto,

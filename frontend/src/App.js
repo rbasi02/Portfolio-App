@@ -11,6 +11,7 @@ import { useCookies } from 'react-cookie';
 import { Col, Button, Spinner } from 'reactstrap';
 import AppNavbar from './components/AppNavbar';
 import StockSearch from './components/StockSearch';
+import ViewPortfolio from './components/ViewPortfolio/ViewPortfolio';
 
 export const UserContext = createContext();
 
@@ -45,25 +46,16 @@ const App = () => {
   };
 
   const logout = () => {
-    fetch('http://localhost:8080/logout', { // Adjust the URL to match your backend's logout endpoint
+    fetch('/api/logout', {
       method: 'POST', credentials: 'include',
       headers: { 'X-XSRF-TOKEN': cookies['XSRF-TOKEN'] }
     })
       .then(res => res.json())
       .then(response => {
-        if (response.success) {
-          setAuthenticated(false);
-          window.location.href = `${response.logoutUrl}?id_token_hint=${response.idToken}`
-            + `&post_logout_redirect_uri=${window.location.origin}`;
-        } else {
-          console.error('Logout failed:', response.error);
-        }
-      })
-      .catch(error => {
-        console.error('Error during logout:', error);
+        window.location.href = `${response.logoutUrl}?id_token_hint=${response.idToken}`
+          + `&post_logout_redirect_uri=${window.location.origin}`;
       });
-  };
-
+  }
   return (
     <UserContext.Provider value={{ user, authenticated, logout }}>
       <Router>
@@ -73,6 +65,7 @@ const App = () => {
           <Route path='/' element={<Home />} />
           <Route path='/portfolios' element={<PortfolioList />} />
           <Route path='/portfolios/:id' element={<PortfolioEdit />} />
+          <Route path='/view/:id' element={<ViewPortfolio />} />
           <Route path='/newportfolio' element={<NewPortfolio />} />
           <Route path='/stock/:ticker' element={<ViewStock />} />
           <Route path='/createportfolio' element={<CreatePortfolio />} />
