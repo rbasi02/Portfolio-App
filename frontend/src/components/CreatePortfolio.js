@@ -204,6 +204,14 @@ function Step2AI({ investmentAmount, setInvestmentAmount, portfolio, setPortfoli
     props.nextStep();
   };
 
+  const handleRemoveStock = (index) => {
+    const updatedSuggestedStocks = [...suggestedStocks];
+    updatedSuggestedStocks.splice(index, 1);
+    setSuggestedStocks(updatedSuggestedStocks);
+    calculatePortfolioValue(updatedSuggestedStocks);
+    
+  };
+
   if (loading) {
     return <Spinner>Loading...</Spinner>;
   }
@@ -268,6 +276,7 @@ function Step2AI({ investmentAmount, setInvestmentAmount, portfolio, setPortfoli
             <th>Stock Price</th>
             <th>Number of Shares</th>
             <th>Percentage of Portfolio</th>
+            <th>Action</th>
           </tr>
         </thead>
         <tbody>
@@ -277,6 +286,11 @@ function Step2AI({ investmentAmount, setInvestmentAmount, portfolio, setPortfoli
               <td>${stock.price.toFixed(2)}</td>
               <td>{stock.quantity}</td>
               <td>{((stock.quantity * stock.price) / totalValue * 100).toFixed(2)}%</td>
+              <td>
+                <Button color="danger" size="sm" onClick={() => handleRemoveStock(index)}>
+                  Remove
+                </Button>
+              </td>
             </tr>
           ))}
         </tbody>
@@ -320,7 +334,7 @@ function Step3({ portfolio, setPortfolio, cookies, totalValue, ...props }) {
       }),
       credentials: 'include'
     });
-    navigate('/portfolios');
+    navigate('/view');
   };
 
   const handleName = (event) => {
