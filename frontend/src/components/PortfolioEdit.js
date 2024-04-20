@@ -298,8 +298,8 @@ const PortfolioEdit = () => {
             </tbody>
           </Table>
           <div><b>Total Portfolio Value: ${totalValue.toFixed(2)}</b></div>
-
           < div > <b>Initial Value: ${portfolio.initialValue}</b></div>
+
 
 
           <hr></hr>

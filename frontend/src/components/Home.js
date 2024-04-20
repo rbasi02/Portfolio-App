@@ -21,7 +21,7 @@ const Home = () => {
     <div className='px-5 mx-5'>
       <div className="row">
         <div className="col-lg-6 mt-3">
-          <Card className="h-100">
+          <Card className="h-100" color='light'>
             <CardBody>
               <CardTitle tag="h5">Manage Portfolios</CardTitle>
               <CardText>View and edit all created portfolios.</CardText>
@@ -32,7 +32,7 @@ const Home = () => {
           </Card>
         </div>
         <div className="col-lg-6 mt-3">
-          <Card className="h-100">
+          <Card className="h-100" color='light'>
             <CardBody>
               <CardTitle tag="h5">View Portfolio</CardTitle>
               <CardText>Choose a portfolio to view, see its stock allocation and how it is performing</CardText>
@@ -45,7 +45,7 @@ const Home = () => {
       </div>
       <div className="row mt-3">
         <div className="col-lg-6 mt-3">
-          <Card className="h-100">
+          <Card className="h-100" color='light'>
             <CardBody>
               <CardTitle tag="h5">Stock Search</CardTitle>
               <CardText>
@@ -58,7 +58,7 @@ const Home = () => {
           </Card>
         </div>
         <div className="col-lg-6 mt-3">
-          <Card className="h-100">
+          <Card className="h-100" color='light'>
             <CardBody>
               <CardTitle tag="h5">Create Portfolio</CardTitle>
               <CardText>

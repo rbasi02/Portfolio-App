@@ -135,6 +135,8 @@ public class PortfolioController {
         return new ResponseEntity<>(prices, HttpStatus.OK);
     }
 
+
+
     @PostMapping("quantity")
     public List<Map<String, Object>> getQuantities(@RequestBody Map<String, Object> requestData) {
         // Extract data from the request body
@@ -170,6 +172,12 @@ public class PortfolioController {
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
+    }
+
+    @PostMapping("/historical")
+    public ResponseEntity<Object> sendDataToFastAPI(@RequestBody Object[] stocksWithQuantities) {
+        System.out.println(stocksWithQuantities);
+        return API.getHistoricalPortfolio(stocksWithQuantities);
     }
 
 }

@@ -58,17 +58,17 @@ const SelectPortfolio = () => {
   if (loading) {
     return (
       <Container className="mt-4">
-      <h2 className="mb-3">Select Portfolio</h2>
-      <Spinner>Loading...</Spinner>
-    </Container>
+        <h2 className="mb-3">Select Portfolio</h2>
+        <Spinner>Loading...</Spinner>
+      </Container>
     )
   }
 
   return (
     <Container className="mt-4">
       <div className="float-end">
-          <Button color="success" tag={Link} to="/portfolios/new">Add Portfolio</Button>
-        </div>
+        <Button color="success" tag={Link} to="/portfolios/new">Add Portfolio</Button>
+      </div>
       <h2 className="mb-3">Select Portfolio</h2>
       {portfolios.length === 0 ? (
         <div>
@@ -77,7 +77,7 @@ const SelectPortfolio = () => {
         </div>
       ) : (
         portfolios.map(portfolio => (
-          <Card key={portfolio.id} className="mb-3 clickable-card">
+          <Card key={portfolio.id} className="mb-3">
             <CardHeader className="d-flex justify-content-between align-items-center">
               <h3 className="card-title">{portfolio.name}</h3>
               <div className='d-flex justify-content-between'>
@@ -88,8 +88,8 @@ const SelectPortfolio = () => {
             </CardHeader>
             <CardBody className="d-flex justify-content-between align-items-center">
               <div>
+                <h4>Stocks: </h4>
                 <CardText>
-                  <p>Stocks: </p>
                   {Object.keys(portfolio.stockMap).map((stockSymbol, index) => (
                     <span key={index}>
                       <b>

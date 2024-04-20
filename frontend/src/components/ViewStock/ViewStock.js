@@ -5,6 +5,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faAngleDown, faAngleUp, faPlusCircle } from '@fortawesome/free-solid-svg-icons';
 import { Chart } from 'react-google-charts';
 import './ViewStock.css';
+import { aggregateAndSortData } from '../FormatForGraph';
 
 const ViewStock = () => {
     const { ticker } = useParams();
@@ -67,27 +68,8 @@ const ViewStock = () => {
         } catch (error) {
             console.error(error);
             window.alert('Error. Please try again later.');
+            
         }
-    };
-
-    // Aggregate and sort data
-    const aggregateAndSortData = (data) => {
-        const monthlyAverages = [];
-        const aggregatedData = {};
-        for (const [date, price] of Object.entries(data)) {
-            const month = date.substring(0, 7); // Extract year-month
-            if (!aggregatedData[month]) {
-                aggregatedData[month] = { sum: 0, count: 0 };
-            }
-            aggregatedData[month].sum += price;
-            aggregatedData[month].count++;
-        }
-        for (const [month, { sum, count }] of Object.entries(aggregatedData)) {
-            monthlyAverages.push({ date: month, averagePrice: (sum / count).toFixed(2) });
-        }
-        // Sort data by date
-        monthlyAverages.sort((a, b) => (a.date > b.date ? 1 : -1));
-        return monthlyAverages.map(({ date, averagePrice }) => [date, parseFloat(averagePrice)]);
     };
 
     // Toggle description
@@ -138,14 +120,10 @@ const ViewStock = () => {
     // Render loading spinner
     if (loading) {
         return (
-            <div>
-                <Container className="view-stock-container">
-                    <div>
-                        <Spinner/>
-                        <h1 className="company-name">Loading...</h1>
-                    </div>
-                </Container>
-            </div>
+            <Container className="mt-4">
+        <h2 className="mb-3">Loading Stock</h2>
+        <Spinner>Loading...</Spinner>
+      </Container>
         )
     }
 

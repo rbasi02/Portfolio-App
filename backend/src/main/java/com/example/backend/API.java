@@ -4,12 +4,9 @@ import com.example.backend.model.SimplifiedStock;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.data.util.Pair;
-import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 
 import java.io.IOException;
@@ -251,6 +248,21 @@ public class API {
             }
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Failed to fetch stock data");
+        }
+    }
+
+    public static ResponseEntity<Object> getHistoricalPortfolio(Object[] stocksWithQuantities) {
+        System.out.println(stocksWithQuantities);
+        RestTemplate restTemplate = new RestTemplate();
+        String request = "http://localhost:8888/historical";
+
+        try {
+            // Send the data to the FastAPI backend
+            ResponseEntity<Object> response = restTemplate.postForEntity(request, stocksWithQuantities, Object.class);
+            return response;
+        } catch (RestClientException e) {
+            System.err.println("Failed to send data to FastAPI: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Failed to send data to FastAPI: " + e.getMessage());
         }
     }
 }
