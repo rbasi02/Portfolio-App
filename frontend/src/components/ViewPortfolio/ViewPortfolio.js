@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import { PieChart, Pie, Tooltip, Cell } from 'recharts';
 import { useCookies } from 'react-cookie';
 import { aggregateAndSortData } from '../FormatForGraph';
@@ -17,6 +17,8 @@ const ViewPortfolio = () => {
   const [cookies] = useCookies(['XSRF-TOKEN']);
   const [historicalData, setHistoricalData] = useState(null);
   const [prices, setPrices] = useState({});
+  const navigate = useNavigate();
+
 
 
 
@@ -112,9 +114,9 @@ const ViewPortfolio = () => {
 
   };
 
-
-
-
+  const handleCardClick = (ticker) => {
+    navigate(`/stock/${ticker}`);
+  }
 
 
   if (!historicalData || !portfolio) {
@@ -132,30 +134,31 @@ const ViewPortfolio = () => {
         <div className='mb-3'>
           <h1>{portfolio.name}</h1>
         </div>
+        <Button className="add-stock-btn" size='lg' color='primary' tag={Link} to={`/portfolios/${id}`}>
+          <FontAwesomeIcon icon={faEdit} className="mr-2"/> Edit
+        </Button>
         <div>
           <Row>
             {Object.entries(portfolio.stockMap).map(([ticker, quantity]) => (
               <Col key={ticker} xs="12" md="4">
-                <Card className='stock-card'>
+<Card className='stock-card' onClick={() => handleCardClick(ticker)}>
                   <CardHeader className="d-flex justify-content-between align-items-center">
                     <h3 className="card-title">{ticker}</h3>
-                    <h3>
-
-                      {((quantity * prices[ticker]) / portfolio.currentValue * 100).toFixed(2)}%
-                    </h3>
-
+                    <h4>
+                      {((quantity * prices[ticker]) / portfolio.currentValue * 100).toFixed(2)}% of portfolio
+                    </h4>
                   </CardHeader>
                   <CardBody>
-                    <h3>
-                      ${prices[ticker].toFixed(2)}
-                    </h3>
+                    <h4>
+                      ${prices[ticker].toFixed(2)} per share
+                    </h4>
                   </CardBody>
                   <CardFooter className="d-flex justify-content-between align-items-center">
                     <h4>
                       x{quantity}
                     </h4>
                     <h4>
-                      ${(prices[ticker] * quantity).toFixed(2)}
+                      Holdings: ${(prices[ticker] * quantity).toFixed(2)}
                     </h4>
                   </CardFooter>
                 </Card>

@@ -139,17 +139,11 @@ public class PortfolioController {
 
     @PostMapping("quantity")
     public List<Map<String, Object>> getQuantities(@RequestBody Map<String, Object> requestData) {
-        // Extract data from the request body
         List<Map<String, Object>> stockMap = (List<Map<String, Object>>) requestData.get("stockMap");
         double spend = Double.parseDouble((String) requestData.get("spend"));
         int risk = (int) requestData.get("risk");
         List<Map<String, Object>> updatedStockMap = API.getQuantityWithAmount(stockMap, spend, risk);
 
-        // Process the data as needed
-        // Update the quantity values for each stock using stockMap
-        // Update other logic using spend
-
-        // Return the updated stockMap
         return updatedStockMap;
     }
 

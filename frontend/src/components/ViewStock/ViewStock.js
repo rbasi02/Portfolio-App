@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { Container, Card, CardText, CardBody, CardTitle, Spinner, Modal, ModalHeader, ModalBody, ModalFooter, Button, FormGroup, Label, Input } from 'reactstrap';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faAngleDown, faAngleUp, faPlusCircle } from '@fortawesome/free-solid-svg-icons';
 import { Chart } from 'react-google-charts';
 import './ViewStock.css';
 import { aggregateAndSortData } from '../FormatForGraph';
+import { useCookies } from 'react-cookie';
 
 const ViewStock = () => {
     const { ticker } = useParams();
@@ -14,21 +15,25 @@ const ViewStock = () => {
     const [loading, setLoading] = useState(true);
     const [historicalData, setHistoricalData] = useState(null);
     const [isModalOpen, setIsModalOpen] = useState(false);
-    const [selectedPortfolio, setSelectedPortfolio] = useState('');
+    const [selectedPortfolio, setSelectedPortfolio] = useState(null);
     const [quantity, setQuantity] = useState(0);
     const [portfolios, setPortfolios] = useState([]);
+    const [cookies] = useCookies(['XSRF-TOKEN']);
+    const navigate = useNavigate();
+
 
     useEffect(() => {
         if (ticker) {
-            fetchStockData();
+            const uppercaseTicker = ticker.toUpperCase()
+                        fetchStockData(uppercaseTicker);
             fetchPortfolios();
         }
     }, [ticker]);
 
     // Fetch stock data
-    const fetchStockData = async () => {
+    const fetchStockData = async (uppercaseTicker) => {
         try {
-            const response = await fetch(`/api/stock/${ticker}`);
+            const response = await fetch(`/api/stock/${uppercaseTicker}`);
             if (!response.ok) {
                 window.alert('Error. Please try again later.');
                 throw new Error('Failed to fetch stock data');
@@ -40,7 +45,7 @@ const ViewStock = () => {
             window.alert('Error. Please try again later.');
         }
         try {
-            const response = await fetch(`/api/stocks/historical/${ticker}`);
+            const response = await fetch(`/api/stocks/historical/${uppercaseTicker}`);
             if (!response.ok) {
                 window.alert('Error. Please try again later.');
                 throw new Error('Failed to fetch historical data');
@@ -68,7 +73,7 @@ const ViewStock = () => {
         } catch (error) {
             console.error(error);
             window.alert('Error. Please try again later.');
-            
+
         }
     };
 
@@ -85,7 +90,7 @@ const ViewStock = () => {
     // Handle modal toggle
     const handleModalToggle = () => {
         setIsModalOpen(!isModalOpen);
-        setSelectedPortfolio('');
+        setSelectedPortfolio(null);
         setQuantity(0);
     };
 
@@ -100,17 +105,23 @@ const ViewStock = () => {
     };
 
     // Handle submit
-    const handleSubmit = async () => {
+    const handleSubmit = async (uppercaseTicker) => {
         try {
-            const response = await fetch(`/api/portfolio/${selectedPortfolio}/add?stockTicker=${ticker}&stockQuantity=${quantity}`, {
-                method: 'POST'
+            const response = await fetch(`/api/portfolio/${selectedPortfolio}/add?stockTicker=${uppercaseTicker}&stockQuantity=${quantity}`, {
+                method: 'POST',
+                headers: {
+                    'X-XSRF-TOKEN': cookies['XSRF-TOKEN'],
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json'
+                },
             });
             if (!response.ok) {
                 throw new Error('Failed to add stock to portfolio');
             }
             // Assuming success, you may want to handle it accordingly
             window.alert('Stock added successfully to portfolio');
-            handleModalToggle(); // Close the modal after successful addition
+            handleModalToggle(); 
+            navigate(`/view/${selectedPortfolio}`);
         } catch (error) {
             console.error(error);
             window.alert('Error adding stock to portfolio. Please try again later.');
@@ -121,9 +132,9 @@ const ViewStock = () => {
     if (loading) {
         return (
             <Container className="mt-4">
-        <h2 className="mb-3">Loading Stock</h2>
-        <Spinner>Loading...</Spinner>
-      </Container>
+                <h2 className="mb-3">Loading Stock</h2>
+                <Spinner>Loading...</Spinner>
+            </Container>
         )
     }
 
@@ -142,7 +153,7 @@ const ViewStock = () => {
                         <Button className="add-stock-btn" size='lg' color='primary' onClick={handleAddStock}>
                             <FontAwesomeIcon icon={faPlusCircle} className="mr-2" /> Add Stock to Portfolio
                         </Button>
-                        <br/>
+                        <br />
                         <Card className="stock-card">
                             <CardBody>
                                 <CardTitle className="h2"><b> ${stockData.profile[0].price.toFixed(2)} </b></CardTitle>
@@ -226,7 +237,7 @@ const ViewStock = () => {
                     </FormGroup>
                 </ModalBody>
                 <ModalFooter>
-                <Button color="primary" onClick={handleSubmit} disabled={quantity <= 0 || selectedPortfolio === ''}>Add</Button>
+                    <Button color="primary" onClick={() => handleSubmit(ticker.toUpperCase())} disabled={quantity <= 0 || selectedPortfolio === ''}>Add</Button>
                     <Button color="secondary" onClick={handleModalToggle}>Cancel</Button>
                 </ModalFooter>
             </Modal>

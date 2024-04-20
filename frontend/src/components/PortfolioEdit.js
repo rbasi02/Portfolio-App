@@ -179,8 +179,14 @@ const PortfolioEdit = () => {
 
 
   const title = <h2>{id !== "new" ? 'Edit Portfolio' : 'Add Portfolio'}</h2>;
+  
   if (loading & modal === false) {
-    return <Spinner>Loading...</Spinner>;
+    return (
+      <Container className="mt-4">
+        <h2 className="mb-3">Loading Portfolio</h2>
+        <Spinner>Loading...</Spinner>
+      </Container>
+    )
   }
 
   return (

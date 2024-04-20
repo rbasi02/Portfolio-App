@@ -55,3 +55,27 @@
     # Create dashboard and open new window to show results
     layout = row([p, column([p_time, row([p_minvar, p_maxsr, p_maxret])])])
     show(layout)
+
+
+def plot_portfolio_composition(ticks, weights, plot_name):
+
+    x = dict()
+    for i in range(len(ticks)):
+        x[ticks[i]] = weights[i]
+
+    color_list = [ "olive", "yellowgreen", "lime", "chartreuse", "springgreen", "lightgreen", "darkseagreen",
+                "seagreen", "green", "darkgreen"]
+
+    plot_data = pd.Series(x).reset_index(name='value').rename(columns={'index': 'stock'})
+    plot_data['angle'] = plot_data['value'] / plot_data['value'].sum() * 2 * math.pi
+    plot_data['color'] = color_list[0:len(weights)]
+    p = figure(plot_height=250, plot_width=250, title=plot_name, toolbar_location=None,
+                    tools="hover", tooltips="@stock: @value{%0.1f}", x_range=(-0.5, 1.0))
+    p.wedge(x=0, y=1, radius=0.4, start_angle=cumsum('angle', include_zero=True), end_angle=cumsum('angle'),
+                line_color="white", color='color', source=plot_data)
+    p.axis.axis_label = None
+    p.axis.visible = False
+    p.grid.grid_line_color = None
+    p.outline_line_color = None
+
+    return p
