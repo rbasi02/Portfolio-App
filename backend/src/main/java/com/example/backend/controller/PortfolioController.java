@@ -55,7 +55,6 @@ public class PortfolioController {
 
 
 
-    // Convert Portfolio to PortfolioDto
     private PortfolioDto convertToDto(Portfolio portfolio) {
         return new PortfolioDto(portfolio.getId(), portfolio.getName(),portfolio.getStockMap(), portfolio.getCurrentValue(), portfolio.getInitialValue());
     }
@@ -68,7 +67,6 @@ public class PortfolioController {
             String userId = details.get("sub").toString();
             Portfolio portfolio = new Portfolio(portfolioDto.getName(), portfolioDto.getStockMap(), portfolioDto.getInitialValue());
 
-            // check to see if user already exists
             Optional<User> user = userRepository.findById(userId);
             portfolio.setUser(user.orElse(new User(userId,
                     details.get("name").toString(), details.get("email").toString())));
@@ -79,9 +77,8 @@ public class PortfolioController {
             return ResponseEntity.created(new URI("/api/portfolio/" + result.getId()))
                     .body(result);
         } catch (Exception e) {
-            // Log the error message when access is denied (403 Forbidden)
             System.out.println("Access denied: {}" + e.getMessage());
-            throw e; // Rethrow the exception to propagate it up the call stack
+            throw e;
         }
     }
 
@@ -93,7 +90,6 @@ public class PortfolioController {
         Map<String, Object> details = principal.getAttributes();
         String userId = details.get("sub").toString();
 
-        // Retrieve portfolio from database
         Optional<Portfolio> existingPortfolio = portfolioRepository.findById(id);
         if (existingPortfolio.isEmpty()) {
             return ResponseEntity.notFound().build();
@@ -101,7 +97,6 @@ public class PortfolioController {
 
         Portfolio portfolio = existingPortfolio.get();
 
-        // Check if the portfolio belongs to the authenticated user
         if (!portfolio.getUser().getId().equals(userId)) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         }
@@ -110,10 +105,8 @@ public class PortfolioController {
         portfolio.setName(portfolioDto.getName());
         portfolio.calculateCurrentValue();
 
-        // Save updated portfolio
         Portfolio result = portfolioRepository.save(portfolio);
 
-        // Return response
         return ResponseEntity.ok(result);
     }
 
@@ -134,7 +127,7 @@ public class PortfolioController {
             if (optionalPortfolio.isPresent()) {
                 Portfolio portfolio = optionalPortfolio.get();
                 portfolio.addStock(stockTicker, stockQuantity);
-                portfolio.calculateCurrentValue(); // Recalculate portfolio value after adding the stock
+                portfolio.calculateCurrentValue();
                 Portfolio savedPortfolio = portfolioRepository.save(portfolio);
                 return ResponseEntity.ok(savedPortfolio);
             } else {

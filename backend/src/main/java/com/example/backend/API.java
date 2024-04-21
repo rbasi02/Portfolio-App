@@ -98,7 +98,6 @@ public class API {
         String financialModelingApiUrl = "https://financialmodelingprep.com/api/v3/profile/" + ticker + "?apikey=" + FMP_key;
 
 
-        // Fetch news from Polygon API
         try {
             Object newsData = restTemplate.getForObject(polygonApiUrl, Object.class);
             combinedData.put("news", newsData);
@@ -111,7 +110,6 @@ public class API {
 
         try {
 
-            // Fetch profile from Financial Modeling Prep API
             Object profileData = restTemplate.getForObject(financialModelingApiUrl, Object.class);
 
             Map<String, Double> pbRatios = priceToBookRatios(ticker);
@@ -150,7 +148,6 @@ public class API {
                 JsonNode root = mapper.readTree(responseStream);
                 DecimalFormat df = new DecimalFormat("#.##");
 
-                // Iterate through each stock in the stockMap
                 Iterator<Map<String, Object>> iterator = stockMap.iterator();
                 while (iterator.hasNext()) {
                     Map<String, Object> stock = iterator.next();
@@ -162,11 +159,9 @@ public class API {
                         double price = Double.parseDouble(priceAsString);
                         double quantity = (percentage * spend) / price;
                         quantity = Double.parseDouble(df.format(quantity));
-                        // If quantity is 0, remove the stock from stockMap
                         if (quantity == 0) {
                             iterator.remove();
                         } else {
-                            // Otherwise, update the quantity in the stock map
                             stock.put("quantity", quantity);
                         }
                     }
@@ -174,7 +169,6 @@ public class API {
             }
 
         } catch (Exception e) {
-            // Handle exceptions gracefully
             throw new RuntimeException("An error occurred while processing stock data", e);
         }
 
@@ -199,7 +193,7 @@ public class API {
 
             if (rootNode.isArray()) {
                 for (JsonNode dataNode : rootNode) {
-                    String date = dataNode.get("date").asText().substring(0, 10); // Extract date only (remove time)
+                    String date = dataNode.get("date").asText().substring(0, 10);
                     double close = dataNode.get("close").asDouble();
                     stockDataMap.put(date, close);
                 }
@@ -239,7 +233,6 @@ public class API {
         String request = "http://localhost:8888/historical";
 
         try {
-            // Send the data to the FastAPI backend
             ResponseEntity<Object> response = restTemplate.postForEntity(request, stocksWithQuantities, Object.class);
             return response;
         } catch (RestClientException e) {
@@ -251,19 +244,15 @@ public class API {
     public static Map<String, Double> priceToBookRatios(String tickers) {
         Map<String, Double> pbRatios = new HashMap<>();
 
-        // Split the tickers by comma
         String[] tickerArray = tickers.split(",");
 
         for (String ticker : tickerArray) {
             try {
-                // Construct the URL for the financial modeling API
                 URL url = new URL("https://financialmodelingprep.com/api/v3/ratios/" + ticker + "?period=quarter" + "&apikey=" + FMP_key);
 
-                // Open connection to the URL
                 HttpURLConnection connection = (HttpURLConnection) url.openConnection();
                 connection.setRequestMethod("GET");
 
-                // Read the response
                 BufferedReader reader = new BufferedReader(new InputStreamReader(connection.getInputStream()));
                 StringBuilder responseBuilder = new StringBuilder();
                 String line;
@@ -272,11 +261,9 @@ public class API {
                 }
                 reader.close();
 
-                // Parse the JSON response using Jackson
                 ObjectMapper mapper = new ObjectMapper();
                 JsonNode rootNode = mapper.readTree(responseBuilder.toString());
 
-                // Extract the price to book ratio from the first item in the response array
                 if (rootNode.isArray() && rootNode.size() > 0) {
                     JsonNode firstItem = rootNode.get(0);
                     double priceToBookRatio = firstItem.get("priceToBookRatio").asDouble();
@@ -286,7 +273,6 @@ public class API {
                     pbRatios.put(ticker, 0.0);
                 }
             } catch (Exception e) {
-                // Handle any errors
                 e.printStackTrace();
             }
         }
