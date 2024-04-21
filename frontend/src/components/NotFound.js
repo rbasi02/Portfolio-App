@@ -1,7 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Button } from 'reactstrap'; // Import Button from Reactstrap
-import PropTypes from 'prop-types';
+import { Button } from 'reactstrap'; 
 
 const NotFound = () => (
   <div className="d-flex justify-content-center align-items-center">

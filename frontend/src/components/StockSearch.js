@@ -16,12 +16,10 @@ const StockSearch = () => {
 
   const handleSearch = async () => {
     if (searchQuery.trim() === '') {
-      // If search query is empty, clear search results
       setSearchResults([]);
       return;
     }
 
-    // Set loading state while fetching data
     setLoading(true);
 
     try {

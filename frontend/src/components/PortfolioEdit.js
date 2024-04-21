@@ -170,7 +170,6 @@ const PortfolioEdit = () => {
     navigate('/portfolios');
   };
 
-  // Update the Save button state
   useEffect(() => {
     const isPortfolioNotEmpty = Object.keys(portfolio.stockMap).length > 0;
     const isPortfolioNameNotEmpty = portfolio.name.trim() !== '';
@@ -276,7 +275,6 @@ const PortfolioEdit = () => {
 
             </ModalFooter>
           </Modal>
-          {/* Table rendering logic */}
           <Table>
             <thead>
               <tr>

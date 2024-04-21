@@ -102,7 +102,6 @@ const Step2 = ({ investmentAmount, setInvestmentAmount, portfolio, setPortfolio,
           </Button>{' '}
         </ModalFooter>
       </Modal>
-      {/* Conditionally render AI or Manual Input based on user's choice */}
       <hr></hr>
       {selectedOption === 'ai' && <Step2AI investmentAmount={investmentAmount} setInvestmentAmount={setInvestmentAmount} portfolio={portfolio} setPortfolio={setPortfolio} nextStep={props.nextStep} totalValue={totalValue} setTotalValue={setTotalValue} cookies={cookies} />}
       {selectedOption === 'manual' && <Step2Manual />}
@@ -188,7 +187,6 @@ function Step2AI({ investmentAmount, setInvestmentAmount, portfolio, setPortfoli
   }
 
   function calculatePBTextColor(pbRatio) {
-    // Interpolate hue between green (120) and red (0)
     const hue = Math.max(0, Math.min(120 - (pbRatio - 1) * 60, 120));
     return `hsl(${hue}, 100%, 50%)`;
   }
@@ -200,15 +198,12 @@ function Step2AI({ investmentAmount, setInvestmentAmount, portfolio, setPortfoli
       return map;
     }, {});
 
-    // Set the portfolio with both stockMap and value
     const updatedPortfolio = {
       ...portfolio,
       stockMap: stockMap,
       currentValue: totalValue
     };
-    // Update the portfolio state
     setPortfolio(updatedPortfolio);
-    // Move to the next step
     props.nextStep();
   };
 
@@ -335,9 +330,7 @@ function Step2Manual() {
 function Step3({ portfolio, setPortfolio, cookies, totalValue, ...props }) {
   const navigate = useNavigate();
 
-  // Placeholder function to handle saving portfolio
   const handleSave = async () => {
-    // Perform actions to save portfolio object and send it to backend
     await fetch(`/api/portfolio`, {
       method: 'POST',
       headers: {

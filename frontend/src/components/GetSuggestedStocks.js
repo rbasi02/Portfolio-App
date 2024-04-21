@@ -39,32 +39,28 @@ export const suggestStocks = async (words, amount) => {
 
         const { stocks } = parsedResponse;
         
-        // Track unique symbols to avoid duplicates
         const uniqueSymbols = new Set();
 
-        // Format and filter stocks
         let formattedStocks = stocks.map(stock => ({
             symbol: stock.symbol,
             name: stock.name,
             price: 0,
             quantity: 0
         })).filter(stock => {
-            // Check for duplicates
             if (uniqueSymbols.has(stock.symbol)) {
-                return false; // Skip duplicate
+                return false; 
             } else {
-                uniqueSymbols.add(stock.symbol); // Add symbol to set
+                uniqueSymbols.add(stock.symbol); 
                 return true;
             }
         }).map((stock, index) => ({
-            id: index + 1, // Assign sequential IDs
+            id: index + 1, 
             ...stock
         }));
 
         const tickers = stocks.map(stock => stock.symbol).join(',');
         const prices = await fetchStockPrices(tickers);
         const pbRatios = await fetchPriceToBookRatios(tickers);
-        // Assign prices and PB ratio
         formattedStocks = formattedStocks.filter(stock => {
             const ticker = stock.symbol;
             if (prices.hasOwnProperty(ticker)) {
