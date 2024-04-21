@@ -135,7 +135,7 @@ const ViewPortfolio = () => {
           <h1>{portfolio.name}</h1>
           <div className="text-center">
             <h1>${portfolio.currentValue.toFixed(2)}</h1> {icon && <FontAwesomeIcon icon={icon} className="change-icon" />}
-            <span className={`change-percentage ${percentageChange >= 0 ? 'positive' : 'negative'}`}>{percentageChange.toFixed(2)}% since creation.</span>
+            <span className={`change-percentage ${percentageChange >= 0 ? 'positive' : 'negative'}`}>{percentageChange.toFixed(2)}% all time</span>
           </div>
           <Button size='lg' color='primary' tag={Link} to={`/portfolios/${id}`}>
           <FontAwesomeIcon icon={faEdit} className="mr-2" /> Edit
