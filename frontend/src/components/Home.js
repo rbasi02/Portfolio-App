@@ -38,7 +38,7 @@ const Home = () => {
               <CardText>Choose a portfolio to view, see its stock allocation and how it is performing</CardText>
             </CardBody>
             <CardFooter>
-              <Link to="/view" className="p-3 w-100 btn btn-primary btn-block">Choose</Link>
+              <Link to="/view" className="p-3 w-100 btn btn-primary btn-block">View</Link>
             </CardFooter>
           </Card>
         </div>
@@ -53,7 +53,7 @@ const Home = () => {
               </CardText>
             </CardBody>
             <CardFooter>
-              <Link to="/search" className="p-3 w-100 btn btn-primary btn-block">View</Link>
+              <Link to="/search" className="p-3 w-100 btn btn-primary btn-block">Search</Link>
             </CardFooter>
           </Card>
         </div>

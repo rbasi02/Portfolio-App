@@ -5,8 +5,9 @@ import { useCookies } from 'react-cookie';
 import { aggregateAndSortData } from '../FormatForGraph';
 import { Chart } from 'react-google-charts';
 import { Container, Card, CardText, CardBody, CardTitle, Spinner, Modal, ModalHeader, ModalBody, ModalFooter, Button, FormGroup, Label, Input, Row, Col, CardHeader, CardFooter } from 'reactstrap';
-import { faEdit } from '@fortawesome/free-solid-svg-icons';
+import { faEdit, faArrowUp, faArrowDown } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import './ViewPortfolio.css';
 
 
 const ViewPortfolio = () => {
@@ -128,24 +129,33 @@ const ViewPortfolio = () => {
     )
   }
 
+  const percentageChange = ((portfolio.currentValue - portfolio.initialValue) / portfolio.initialValue) * 100;
+  const icon = percentageChange >= 0 ? faArrowUp : faArrowDown;
+  const iconColor = percentageChange >= 0 ? 'green' : 'red';
+
   return (
     <div>
       <Container className='view-stock-container'>
-        <div className='mb-3'>
+        <div className='d-flex justify-content-between align-items-center mb-3'>
           <h1>{portfolio.name}</h1>
-        </div>
-        <Button className="add-stock-btn" size='lg' color='primary' tag={Link} to={`/portfolios/${id}`}>
-          <FontAwesomeIcon icon={faEdit} className="mr-2"/> Edit
+          <div className="text-center">
+            <h1>${portfolio.currentValue.toFixed(2)}</h1> {icon && <FontAwesomeIcon icon={icon} className="change-icon" />}
+            <span className={`change-percentage ${percentageChange >= 0 ? 'positive' : 'negative'}`}>{percentageChange.toFixed(2)}% since creation.</span>
+          </div>
+          <Button size='lg' color='primary' tag={Link} to={`/portfolios/${id}`}>
+          <FontAwesomeIcon icon={faEdit} className="mr-2" /> Edit
         </Button>
+        </div>
+        
         <div>
           <Row>
             {Object.entries(portfolio.stockMap).map(([ticker, quantity]) => (
               <Col key={ticker} xs="12" md="4">
-<Card className='stock-card' onClick={() => handleCardClick(ticker)}>
+                <Card className='stock-card' onClick={() => handleCardClick(ticker)}>
                   <CardHeader className="d-flex justify-content-between align-items-center">
                     <h3 className="card-title">{ticker}</h3>
                     <h4>
-                      {((quantity * prices[ticker]) / portfolio.currentValue * 100).toFixed(2)}% of portfolio
+                      {((quantity * prices[ticker]) / portfolio.currentValue * 100).toFixed(2)}%
                     </h4>
                   </CardHeader>
                   <CardBody>
@@ -166,9 +176,10 @@ const ViewPortfolio = () => {
             ))}
           </Row>
         </div>
+        <hr/>
 
         <div className="historical-data">
-          <h2>Historical Performance</h2>
+          <h2>Historical Performance of Portfolio</h2>
           <Chart
             width={'100%'}
             height={'400px'}
@@ -193,8 +204,14 @@ const ViewPortfolio = () => {
           />
         </div>
         <br></br>
-        <h1>Current value: {portfolio.currentValue}</h1>
-        <h1>Initial value: {portfolio.initialValue}</h1>
+
+        <div className="portfolio-info">
+
+          <div className="change-info">
+
+          </div>
+        </div>
+
 
       </Container>
     </div>

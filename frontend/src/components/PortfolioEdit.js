@@ -178,8 +178,8 @@ const PortfolioEdit = () => {
   }, [portfolio]);
 
 
-  const title = <h2>{id !== "new" ? 'Edit Portfolio' : 'Add Portfolio'}</h2>;
-  
+  const title = <h2>{id !== "new" ? 'Edit Portfolio' : 'New Portfolio'}</h2>;
+
   if (loading & modal === false) {
     return (
       <Container className="mt-4">
@@ -304,10 +304,6 @@ const PortfolioEdit = () => {
             </tbody>
           </Table>
           <div><b>Total Portfolio Value: ${totalValue.toFixed(2)}</b></div>
-          < div > <b>Initial Value: ${portfolio.initialValue}</b></div>
-
-
-
           <hr></hr>
           <FormGroup>
             <Button disabled={!saveEnabled} color="primary" type="submit">

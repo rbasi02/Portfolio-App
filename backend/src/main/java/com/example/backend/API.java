@@ -9,7 +9,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 
+import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.text.DecimalFormat;
 
 import java.io.InputStream;
@@ -96,21 +98,25 @@ public class API {
         String financialModelingApiUrl = "https://financialmodelingprep.com/api/v3/profile/" + ticker + "?apikey=" + FMP_key;
 
 
+        // Fetch news from Polygon API
         try {
+            Object newsData = restTemplate.getForObject(polygonApiUrl, Object.class);
+            combinedData.put("news", newsData);
 
-            // Fetch news from Polygon API
-            try {
-                Object newsData = restTemplate.getForObject(polygonApiUrl, Object.class);
-                combinedData.put("news", newsData);
+        }
 
-            }
+        catch (Exception e) {
+            System.out.println(e);
+        }
 
-            catch (Exception e) {
-                System.out.println(e);
-            }
+        try {
 
             // Fetch profile from Financial Modeling Prep API
             Object profileData = restTemplate.getForObject(financialModelingApiUrl, Object.class);
+
+            Map<String, Double> pbRatios = priceToBookRatios(ticker);
+            combinedData.put("pbRatio", pbRatios.getOrDefault(ticker, 0.0));
+
             combinedData.put("profile", profileData);
 
         }
@@ -120,30 +126,6 @@ public class API {
         return combinedData;
     }
 
-
-
-    public static Map<String, Double> getQuantityPercentages(String tickers) {
-        String request = "http://localhost:8888/mpt/?tickers=" + tickers;
-        Map<String, Double> quantities = new HashMap<>();
-        try {
-            URL url = new URL(request);
-            HttpURLConnection connection = (HttpURLConnection) url.openConnection();
-            connection.setRequestProperty("accept", "application/json");
-            InputStream responseStream = connection.getInputStream();
-            ObjectMapper mapper = new ObjectMapper();
-            JsonNode root = mapper.readTree(responseStream);
-            Iterator<Map.Entry<String, JsonNode>> fieldsIterator = root.fields();
-            while (fieldsIterator.hasNext()) {
-                Map.Entry<String, JsonNode> entry = fieldsIterator.next();
-                String ticker = entry.getKey();
-                double percentage = entry.getValue().asDouble();
-                quantities.put(ticker, percentage);
-            }
-        } catch (Exception e) {
-            System.out.println(e);
-        }
-        return quantities;
-    }
 
     public static List<Map<String, Object>> getQuantityWithAmount(List<Map<String, Object>> stockMap, double spend, int risk) {
         if (stockMap == null || stockMap.isEmpty()) {
@@ -265,4 +247,51 @@ public class API {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Failed to send data to FastAPI: " + e.getMessage());
         }
     }
+
+    public static Map<String, Double> priceToBookRatios(String tickers) {
+        Map<String, Double> pbRatios = new HashMap<>();
+
+        // Split the tickers by comma
+        String[] tickerArray = tickers.split(",");
+
+        for (String ticker : tickerArray) {
+            try {
+                // Construct the URL for the financial modeling API
+                URL url = new URL("https://financialmodelingprep.com/api/v3/ratios/" + ticker + "?period=quarter" + "&apikey=" + FMP_key);
+
+                // Open connection to the URL
+                HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+                connection.setRequestMethod("GET");
+
+                // Read the response
+                BufferedReader reader = new BufferedReader(new InputStreamReader(connection.getInputStream()));
+                StringBuilder responseBuilder = new StringBuilder();
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    responseBuilder.append(line);
+                }
+                reader.close();
+
+                // Parse the JSON response using Jackson
+                ObjectMapper mapper = new ObjectMapper();
+                JsonNode rootNode = mapper.readTree(responseBuilder.toString());
+
+                // Extract the price to book ratio from the first item in the response array
+                if (rootNode.isArray() && rootNode.size() > 0) {
+                    JsonNode firstItem = rootNode.get(0);
+                    double priceToBookRatio = firstItem.get("priceToBookRatio").asDouble();
+                    pbRatios.put(ticker, priceToBookRatio);
+                }
+                else {
+                    pbRatios.put(ticker, 0.0);
+                }
+            } catch (Exception e) {
+                // Handle any errors
+                e.printStackTrace();
+            }
+        }
+
+        return pbRatios;
+    }
+
 }

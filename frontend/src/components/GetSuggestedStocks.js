@@ -12,6 +12,13 @@ export const suggestStocks = async (words, amount) => {
         return data;
     };
 
+    const fetchPriceToBookRatios = async (tickers) => {
+        const response = await fetch(`/api/pb/${tickers}`);
+        const data = await response.json();
+        return data;
+
+    };
+
 
     try {
         const chatCompletion = await openai.chat.completions.create({
@@ -56,15 +63,19 @@ export const suggestStocks = async (words, amount) => {
 
         const tickers = stocks.map(stock => stock.symbol).join(',');
         const prices = await fetchStockPrices(tickers);
-        // Assign prices
+        const pbRatios = await fetchPriceToBookRatios(tickers);
+        // Assign prices and PB ratio
         formattedStocks = formattedStocks.filter(stock => {
             const ticker = stock.symbol;
             if (prices.hasOwnProperty(ticker)) {
                 const price = prices[ticker];
                 stock.price = price;
-                return price >= 5;
             }
-            return false;
+            if (pbRatios.hasOwnProperty(ticker)) {
+                const pbRatio = pbRatios[ticker];
+                stock.pbRatio = pbRatio;
+            }
+            return prices.hasOwnProperty(ticker) && pbRatios.hasOwnProperty(ticker) && prices[ticker] >= 5;
         });
 
         return { formattedStocks };

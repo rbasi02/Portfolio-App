@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { Container, Button, ButtonGroup, Form, FormGroup, Label, Input, InputGroup, InputGroupText, Modal, ModalHeader, ModalBody, ModalFooter, Table, FormText, Spinner } from 'reactstrap';
+import { Container, Button, ButtonGroup, Form, FormGroup, Label, Input, InputGroup, InputGroupText, Card, Modal, ModalHeader, ModalBody, ModalFooter, Table, FormText, Spinner } from 'reactstrap';
 import { Link, useNavigate } from 'react-router-dom';
 
 import StepWizard from 'react-step-wizard';
 import { useCookies } from 'react-cookie';
 import { suggestStocks } from './GetSuggestedStocks';
-
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faCircleQuestion, faQuestion } from '@fortawesome/free-solid-svg-icons';
 
 const CreatePortfolio = () => {
 
@@ -119,6 +120,7 @@ function Step2AI({ investmentAmount, setInvestmentAmount, portfolio, setPortfoli
   const [risk, setRisk] = useState(2);
 
 
+
   const handleInputChange = (e) => {
     setInputWords(e.target.value);
   };
@@ -185,6 +187,12 @@ function Step2AI({ investmentAmount, setInvestmentAmount, portfolio, setPortfoli
     }
   }
 
+  function calculatePBTextColor(pbRatio) {
+    // Interpolate hue between green (120) and red (0)
+    const hue = Math.max(0, Math.min(120 - (pbRatio - 1) * 60, 120));
+    return `hsl(${hue}, 100%, 50%)`;
+  }
+
 
   const generatePortfolioAI = () => {
     const stockMap = suggestedStocks.reduce((map, stock) => {
@@ -209,7 +217,7 @@ function Step2AI({ investmentAmount, setInvestmentAmount, portfolio, setPortfoli
     updatedSuggestedStocks.splice(index, 1);
     setSuggestedStocks(updatedSuggestedStocks);
     calculatePortfolioValue(updatedSuggestedStocks);
-    
+
   };
 
   if (loading) {
@@ -218,7 +226,6 @@ function Step2AI({ investmentAmount, setInvestmentAmount, portfolio, setPortfoli
 
   return (
     <div>
-
       <h4>Portfolio Generation</h4>
       <Form>
         <FormGroup>
@@ -266,7 +273,16 @@ function Step2AI({ investmentAmount, setInvestmentAmount, portfolio, setPortfoli
           </FormText>
         </FormGroup>
 
-        <Button color="primary" disabled={!inputWords || amount < 7 || amount > 20} onClick={handleGenerateStocks}>Generate Stocks</Button>
+        <div className="d-flex justify-content-between align-items-center">
+          <Button color="primary" disabled={!inputWords || amount < 7 || amount > 20} onClick={handleGenerateStocks}>Generate Stocks</Button>
+          <Button color='secondary' tag={Link} to='https://www.investopedia.com/investing/using-price-to-book-ratio-evaluate-companies/' target="_blank">
+            <FontAwesomeIcon icon={faCircleQuestion} /> P/B Ratio
+          </Button>
+        </div>
+
+  
+
+
       </Form>
       <h5 className="mt-4">Suggested Stocks</h5>
       <Table>
@@ -276,6 +292,7 @@ function Step2AI({ investmentAmount, setInvestmentAmount, portfolio, setPortfoli
             <th>Stock Price</th>
             <th>Number of Shares</th>
             <th>Percentage of Portfolio</th>
+            <th>P/B Ratio</th>
             <th>Action</th>
           </tr>
         </thead>
@@ -286,6 +303,9 @@ function Step2AI({ investmentAmount, setInvestmentAmount, portfolio, setPortfoli
               <td>${stock.price.toFixed(2)}</td>
               <td>{stock.quantity}</td>
               <td>{((stock.quantity * stock.price) / totalValue * 100).toFixed(2)}%</td>
+              <td style={{ color: calculatePBTextColor(stock.pbRatio) }}>
+                {stock.pbRatio.toFixed(2)}
+              </td>
               <td>
                 <Button color="danger" size="sm" onClick={() => handleRemoveStock(index)}>
                   Remove
@@ -298,7 +318,6 @@ function Step2AI({ investmentAmount, setInvestmentAmount, portfolio, setPortfoli
       <div><b>Total Portfolio Value: ${totalValue.toFixed(2)}</b></div>
       <hr></hr>
       <Button color='primary' size='lg' disabled={suggestedStocks.length === 0} onClick={generatePortfolioAI}>Next</Button>
-
     </div>
   );
 }

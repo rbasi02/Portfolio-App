@@ -41,9 +41,6 @@ const PortfolioList = () => {
     return (
       <div>
         <Container fluid>
-          <div className="float-end">
-            <Button color="success" tag={Link} to="/portfolios/new">Add Portfolio</Button>
-          </div>
           <h3>Portfolios</h3>
           <Spinner>Loading...</Spinner>
         </Container>
@@ -72,7 +69,7 @@ const PortfolioList = () => {
     <div>
       <Container fluid>
         <div className="float-end">
-          <Button color="success" tag={Link} to="/portfolios/new">Add Portfolio</Button>
+          <Button color="success" tag={Link} to="/portfolios/new">New Portfolio</Button>
         </div>
         <h3>Portfolios</h3>
         <Table className="mt-4">

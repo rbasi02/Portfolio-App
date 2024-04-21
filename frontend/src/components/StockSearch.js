@@ -8,19 +8,7 @@ const StockSearch = () => {
   const [loading, setLoading] = useState(false);
   const [exchange, setExchange] = useState('ALL');
 
-  useEffect(() => {
-    const handleKeyPress = (event) => {
-      if (event.key === 'Enter') {
-        handleSearch();
-      }
-    };
-
-    document.addEventListener('keydown', handleKeyPress);
-
-    return () => {
-      document.removeEventListener('keydown', handleKeyPress);
-    };
-  }, []);
+  
 
   const handleExchangeChange = (selectedExchange) => {
     setExchange(selectedExchange);
