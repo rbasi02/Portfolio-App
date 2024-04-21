@@ -1,7 +1,6 @@
 package com.example.backend.controller;
 
 
-import com.example.backend.API;
 import com.example.backend.dto.PortfolioDto;
 import com.example.backend.model.Portfolio;
 import com.example.backend.model.User;
@@ -11,20 +10,17 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.web.bind.annotation.*;
 
 import jakarta.validation.Valid;
 
-import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.security.Principal;
 import java.util.*;
 
-import static java.lang.Long.parseLong;
 
 @RestController
 @CrossOrigin(origins = "http://localhost:3000")
@@ -85,7 +81,7 @@ public class PortfolioController {
     @PutMapping("/portfolio/{id}")
     public ResponseEntity<Portfolio> updatePortfolio(@PathVariable Long id,
                                                      @Valid @RequestBody PortfolioDto portfolioDto,
-                                                     @AuthenticationPrincipal OAuth2User principal) throws URISyntaxException {
+                                                     @AuthenticationPrincipal OAuth2User principal) {
         log.info("Request to update portfolio: {}", portfolioDto);
         Map<String, Object> details = principal.getAttributes();
         String userId = details.get("sub").toString();
