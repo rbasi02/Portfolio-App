@@ -206,7 +206,7 @@ public class API {
 
     public static ResponseEntity<?> search(String query, String exchange) {
         String request = "";
-        if (exchange.toLowerCase().equals("all")) {
+        if (exchange.equalsIgnoreCase("all")) {
             request = "https://financialmodelingprep.com/api/v3/search?query=" + query + "&apikey=" + FMP_key;
         }
         else {
