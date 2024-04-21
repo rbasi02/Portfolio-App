@@ -96,39 +96,29 @@ public class Portfolio {
 
         double totalValue = 0.0;
 
-        // Check if stockMap is empty
         if (stockMap.isEmpty()) {
-            // If stockMap is empty, set portfolio value to 0 and return
             setCurrentValue(totalValue);
             return;
         }
 
-        // Concatenate ticker symbols into a comma-separated string
         String tickers = String.join(",", stockMap.keySet());
 
-        // Fetch prices of stocks in the portfolio
         Map<String, Double> prices = API.prices(tickers);
 
-        // Initialize total value to 0
 
-        // Iterate through each stock in the portfolio
         for (Map.Entry<String, Double> entry : stockMap.entrySet()) {
             String ticker = entry.getKey();
             double quantity = entry.getValue();
 
-            // Get the price of the current stock
             Double price = prices.get(ticker);
 
-            // If price is not available for the stock, skip it
             if (price == null) {
                 continue;
             }
 
-            // Calculate the value of the current stock (price * quantity) and add it to total value
             totalValue += price * quantity;
         }
 
-        // Set the calculated total value to the portfolio
         setCurrentValue(totalValue);
     }
 
@@ -141,17 +131,13 @@ public class Portfolio {
     }
 
     public void addStock(String ticker, double quantity) {
-        // Check if the stock ticker already exists in the portfolio
         if (stockMap.containsKey(ticker)) {
-            // If the stock already exists, update its quantity by adding the new quantity
             double currentQuantity = stockMap.get(ticker);
             stockMap.put(ticker, currentQuantity + quantity);
         } else {
-            // If the stock doesn't exist, add it to the portfolio with the specified quantity
             stockMap.put(ticker, quantity);
         }
 
-        // Recalculate the portfolio value after adding the stock
         calculateCurrentValue();
     }
 
