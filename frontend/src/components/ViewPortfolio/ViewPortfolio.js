@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { PieChart, Pie, Tooltip, Cell } from 'recharts';
 import { useCookies } from 'react-cookie';
 import { aggregateAndSortData } from '../FormatForGraph';
 import { Chart } from 'react-google-charts';
@@ -60,7 +59,6 @@ const ViewPortfolio = () => {
       quantity
     }));
 
-    // Define the URL of your FastAPI endpoint
     const url = '/api/historical';
 
     // Define the request options
@@ -71,10 +69,9 @@ const ViewPortfolio = () => {
         'Accept': 'application/json',
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify(stocksWithQuantities) // Remove the extra object wrapper
+      body: JSON.stringify(stocksWithQuantities) 
     };
 
-    // Send the POST request to your FastAPI backend
     fetch(url, options)
       .then(response => {
         if (!response.ok) {
@@ -83,12 +80,10 @@ const ViewPortfolio = () => {
         return response.json();
       })
       .then(data => {
-        // Handle the response from the backend if needed
         console.log('Response from backend:', data);
         setHistoricalData(data);
       })
       .catch(error => {
-        // Handle errors if any
         console.error('Error:', error);
       });
   }

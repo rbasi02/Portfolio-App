@@ -14,7 +14,7 @@ const SelectPortfolio = () => {
   };
 
   const handleEditClick = (id) => {
-    navigate(`/portfolios/${id}`); // Navigate to the edit page for the specific portfolio
+    navigate(`/portfolios/${id}`); 
   };
 
   const handleDeleteClick = async (id) => {
@@ -28,7 +28,7 @@ const SelectPortfolio = () => {
         },
         credentials: 'include'
       });
-      fetchPortfolios(); // Fetch portfolios again after successful deletion
+      fetchPortfolios(); 
     } catch (error) {
       console.error('Error deleting portfolio:', error);
       window.alert('Error deleting portfolio. Please try again later.');
