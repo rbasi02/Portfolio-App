@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, Link } from 'react-router-dom';
 import { Container, Card, CardText, CardBody, CardTitle, Spinner, Modal, ModalHeader, ModalBody, ModalFooter, Button, FormGroup, Label, Input } from 'reactstrap';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faAngleDown, faAngleUp, faPlusCircle } from '@fortawesome/free-solid-svg-icons';
+import { faAngleDown, faAngleUp, faPlusCircle, faQuestionCircle } from '@fortawesome/free-solid-svg-icons';
 import { Chart } from 'react-google-charts';
 import './ViewStock.css';
 import { aggregateAndSortData } from '../FormatForGraph';
@@ -15,6 +15,7 @@ const ViewStock = () => {
     const [loading, setLoading] = useState(true);
     const [historicalData, setHistoricalData] = useState(null);
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [isHelpModalOpen, setIsHelpModalOpen] = useState(false);
     const [selectedPortfolio, setSelectedPortfolio] = useState(null);
     const [quantity, setQuantity] = useState(0);
     const [portfolios, setPortfolios] = useState([]);
@@ -25,7 +26,7 @@ const ViewStock = () => {
     useEffect(() => {
         if (ticker) {
             const uppercaseTicker = ticker.toUpperCase()
-                        fetchStockData(uppercaseTicker);
+            fetchStockData(uppercaseTicker);
             fetchPortfolios();
         }
     }, [ticker]);
@@ -40,6 +41,7 @@ const ViewStock = () => {
             }
             const data = await response.json();
             setStockData(data);
+            console.log(data);
         } catch (error) {
             console.error(error);
             window.alert('Error. Please try again later.');
@@ -60,7 +62,7 @@ const ViewStock = () => {
         }
     };
 
-    // Fetch portfolios
+    // Fetch portfoliosq for stock to be added to
     const fetchPortfolios = async () => {
         try {
             const response = await fetch('/api/portfolios');
@@ -94,6 +96,10 @@ const ViewStock = () => {
         setQuantity(0);
     };
 
+    const handleHelpModalToggle = () => {
+        setIsHelpModalOpen(!isHelpModalOpen);
+    };
+
     // Handle portfolio change
     const handlePortfolioChange = (event) => {
         setSelectedPortfolio(event.target.value);
@@ -120,7 +126,7 @@ const ViewStock = () => {
             }
             // Assuming success, you may want to handle it accordingly
             window.alert('Stock added successfully to portfolio');
-            handleModalToggle(); 
+            handleModalToggle();
             navigate(`/view/${selectedPortfolio}`);
         } catch (error) {
             console.error(error);
@@ -156,7 +162,19 @@ const ViewStock = () => {
                         <br />
                         <Card className="stock-card">
                             <CardBody>
-                                <CardTitle className="h2"><b> ${stockData.profile[0].price.toFixed(2)} </b></CardTitle>
+                                <CardTitle className="h2 d-flex justify-content-between align-items-center">
+                                    <b> ${stockData.profile[0].price.toFixed(2)} </b>
+                                    {stockData.pbRatio && (
+                                        <div>
+                                            <span className='mx-1' style={{ color: stockData.pbRatio > 5 ? 'red' : stockData.pbRatio < 1 ? 'green' : 'orange' }}>
+                                            P/B Ratio: {stockData.pbRatio.toFixed(2)}
+                                            </span>  
+                                            <FontAwesomeIcon onClick={handleHelpModalToggle} icon={faQuestionCircle}/>
+                                          
+                                        </div>
+                                    )}
+
+                                </CardTitle>
                                 <CardText className="stock-description">
                                     <span className="toggle-description" onClick={toggleDescription}>
                                         {stockData.profile[0].description && (showFullDescription ? (
@@ -241,11 +259,27 @@ const ViewStock = () => {
                     <Button color="secondary" onClick={handleModalToggle}>Cancel</Button>
                 </ModalFooter>
             </Modal>
+            {/* PB Help Modal */}
+            <Modal isOpen={isHelpModalOpen} toggle={handleHelpModalToggle}>
+                <ModalHeader toggle={handleHelpModalToggle}>Price to Book Ratio</ModalHeader>
+                <ModalBody className='text-center'>
+                    <p>
+                    The price to book ratio is the ratio of a company's share price over its book value (the value of a company's assets). 
+                    <br></br>
+                    For more information click here:
+                    </p>
+                <Button tag={Link} to='https://www.investopedia.com/investing/using-price-to-book-ratio-evaluate-companies/' target="_blank">More information</Button>
+                </ModalBody>
+                <ModalFooter>
+                    <Button color="primary" onClick={handleHelpModalToggle}>Hide</Button>
+                </ModalFooter>
+            </Modal>
         </div>
     );
 };
 
 export default ViewStock;
+
 
 
 

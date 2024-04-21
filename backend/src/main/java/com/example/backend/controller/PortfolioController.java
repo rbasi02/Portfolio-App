@@ -124,29 +124,6 @@ public class PortfolioController {
         return ResponseEntity.ok().build();
     }
 
-    @GetMapping("price/{ticker}")
-    public ResponseEntity<?> getPrice(@PathVariable String ticker) {
-        return new ResponseEntity<>(API.newStock(ticker), HttpStatus.OK);
-    }
-
-    @GetMapping("prices/{tickers}")
-    public ResponseEntity<?> getPrices(@PathVariable String tickers) {
-        Map<String, Double> prices = API.prices(tickers);
-        return new ResponseEntity<>(prices, HttpStatus.OK);
-    }
-
-
-
-    @PostMapping("quantity")
-    public List<Map<String, Object>> getQuantities(@RequestBody Map<String, Object> requestData) {
-        List<Map<String, Object>> stockMap = (List<Map<String, Object>>) requestData.get("stockMap");
-        double spend = Double.parseDouble((String) requestData.get("spend"));
-        int risk = (int) requestData.get("risk");
-        List<Map<String, Object>> updatedStockMap = API.getQuantityWithAmount(stockMap, spend, risk);
-
-        return updatedStockMap;
-    }
-
     @PostMapping("/portfolio/{id}/add")
     public ResponseEntity<Portfolio> addStockToPortfolio(@PathVariable Long id,
                                                          @RequestParam String stockTicker,
@@ -168,10 +145,6 @@ public class PortfolioController {
         }
     }
 
-    @PostMapping("/historical")
-    public ResponseEntity<Object> sendDataToFastAPI(@RequestBody Object[] stocksWithQuantities) {
-        System.out.println(stocksWithQuantities);
-        return API.getHistoricalPortfolio(stocksWithQuantities);
-    }
+
 
 }

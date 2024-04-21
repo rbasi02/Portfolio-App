@@ -1,70 +1,38 @@
-.add-stock-btn {
-    position: absolute;
-    top: 10px;
-    right: 10px;
-}
+
 
 .view-stock-container {
-    position: relative; /* Ensure the container is relatively positioned */
+    position: relative;
+    /* Ensure the container is relatively positioned */
     margin-top: 30px;
 }
 
-.company-name {
-    font-size: 40px;
+.portfolio-info {
+    margin-top: 20px;
 }
 
-.stock-card {
-    margin-bottom: 20px;
+.portfolio-value {
+    font-size: 24px;
+    margin-bottom: 10px;
 }
 
-.stock-info {
+.change-info {
     display: flex;
     align-items: center;
-    text-align: center;
 }
 
-.stock-icon {
-    width: 50px;
-    height: auto;
-    margin-right: 10px;
-    border-style: solid;
-    border-width: 5px;
-    background-color: black;
-}
-
-.stock-price {
+.change-icon {
+    margin-right: 5px;
     font-size: 20px;
-    margin-bottom: 10px;
 }
 
-.stock-description {
-    font-size: 16px;
-}
-
-.news-heading {
-    font-size: 24px;
-    margin-top: 30px;
-    margin-bottom: 10px;
-}
-
-.news-card {
-    margin-bottom: 20px;
-}
-
-.news-title {
+.change-percentage {
     font-size: 20px;
-    margin-bottom: 10px;
 }
 
-.news-description {
-    font-size: 16px;
+.positive {
+    color: green;
 }
 
-.news-link {
-    color: #007bff;
-    text-decoration: none;
-}
-
-.news-link:hover {
-    text-decoration: underline;
+.negative {
+    color: red;
 }
