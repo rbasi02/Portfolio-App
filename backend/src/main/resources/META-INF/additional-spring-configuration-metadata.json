@@ -1,8 +1,0 @@
-{
-  "properties": [
-    {
-      "name": "auth-enabled",
-      "type": "java.lang.String",
-      "description": "Description for auth-enabled."
-  }
-] }
