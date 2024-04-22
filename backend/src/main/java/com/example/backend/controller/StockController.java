@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
-@CrossOrigin(origins = "http://localhost:3000")
+@CrossOrigin(origins = "http://frontend:3000")
 @RequestMapping("/api")
 public class StockController {
     @GetMapping("/stock/{ticker}")
@@ -27,8 +27,7 @@ public class StockController {
 
     @GetMapping("/search/{query}/{exchange}")
     public ResponseEntity<?> searchStocks(@PathVariable String query, @PathVariable String exchange) {
-        ResponseEntity<?> responseEntity = API.search(query, exchange);
-        return responseEntity;
+        return API.search(query, exchange);
     }
 
 
@@ -57,16 +56,13 @@ public class StockController {
         List<Map<String, Object>> stockMap = (List<Map<String, Object>>) requestData.get("stockMap");
         double spend = Double.parseDouble((String) requestData.get("spend"));
         int risk = (int) requestData.get("risk");
-        List<Map<String, Object>> updatedStockMap = API.getQuantityWithAmount(stockMap, spend, risk);
 
-        return updatedStockMap;
+        return API.getQuantityWithAmount(stockMap, spend, risk);
     }
 
     @PostMapping("/historical")
     public ResponseEntity<Object> sendDataToFastAPI(@RequestBody Object[] stocksWithQuantities) {
-        System.out.println(stocksWithQuantities);
         return API.getHistoricalPortfolio(stocksWithQuantities);
     }
-
 
 }
