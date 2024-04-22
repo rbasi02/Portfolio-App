@@ -1,94 +1,104 @@
-// import React, { useEffect, useState } from 'react';
-// import { Button, ButtonGroup, Container, Input, Label, Table } from 'reactstrap';
-// import AppNavbar from './AppNavbar';
-// import { Link, useLocation } from 'react-router-dom';
+import React, { useState } from 'react';
+import { Button, ButtonGroup, Container, Input, Table, Spinner } from 'reactstrap';
+import { Link } from 'react-router-dom';
 
-// const StockSearch = () => {
-//   const location = useLocation();
-//   const [exchange, setExchange] = useState("LSE"); 
-//   const [stocks, setStocks] = useState([]);
-//   const [loading, setLoading] = useState(false);
-//   const [searchQuery, setSearchQuery] = useState('hello');
+const StockSearch = () => {
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchResults, setSearchResults] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [exchange, setExchange] = useState('ALL');
 
-//   useEffect(() => {
-//     setLoading(true);
-//     fetch(`/api/search/${searchQuery}`)
-//       .then(response => response.json())
-//       .then(data => {
-//         console.log(data);
-//         setStocks(data);
-//         setLoading(false);
-//       })
-//   }, [searchQuery]);
+  
 
+  const handleExchangeChange = (selectedExchange) => {
+    setExchange(selectedExchange);
+  };
 
-//   const handleSearchChange = (event) => {
-//     setSearchQuery(event.target.value);
-//   };
+  const handleSearch = async () => {
+    if (searchQuery.trim() === '') {
+      setSearchResults([]);
+      return;
+    }
 
-//   const handleExchangeChange = (selectedExchange) => {
-//     setExchange(selectedExchange);
-//   };
+    setLoading(true);
 
-//   // const filteredStocks = stocks.filter(stock =>
-//   //   stock && stock.name && stock.name.toLowerCase().includes(searchQuery.toLowerCase())
-//   // );
+    try {
+      const response = await fetch(`/api/search/${searchQuery}/${exchange}`, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      });
+      if (!response.ok) {
+        throw new Error('Failed to fetch search results');
+      }
+      const data = await response.json();
+      setSearchResults(data);
+    } catch (error) {
+      console.error('Error fetching data:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
-//   if (loading) {
-//     return <p>Loading...</p>;
-//   }
+  return (
+    <Container className="mt-4">
+      <h2 className="mb-4">Stock Search</h2>
+      <div className="d-flex mb-3">
+        <Input
+          type="text"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          placeholder="Enter stock symbol or company name"
+          className="mr-2"
+          style={{ flex: '1' }}
+        />
+        <Button color="primary" onClick={handleSearch} disabled={loading}>
+          Search
+        </Button>
+      </div>
+      <ButtonGroup className="mb-3">
+        <Button color="primary" active={exchange === 'LSE'} onClick={() => handleExchangeChange('LSE')}>
+          LSE
+        </Button>
+        <Button color="primary" active={exchange === 'NYSE'} onClick={() => handleExchangeChange('NYSE')}>
+          NYSE
+        </Button>
+        <Button color="primary" active={exchange === 'NASDAQ'} onClick={() => handleExchangeChange('NASDAQ')}>
+          NASDAQ
+        </Button>
+        <Button color="primary" active={exchange === 'ALL'} onClick={() => handleExchangeChange('ALL')}>
+          All
+        </Button>
+      </ButtonGroup>
+      <div>
+        {loading ? (
+          <Spinner color="primary" />
+        ) : searchResults.length > 0 ? (
+          <Table striped bordered hover>
+            <thead>
+              <tr>
+                <th>Symbol</th>
+                <th>Name</th>
+              </tr>
+            </thead>
+            <tbody>
+              {searchResults.map((result) => (
+                <tr key={result.symbol}>
+                  <td>
+                    <Link to={`/stock/${result.symbol}`}>{result.symbol}</Link>
+                  </td>
+                  <td>{result.name}</td>
+                </tr>
+              ))}
+            </tbody>
+          </Table>
+        ) : (
+          <p>No results found.</p>
+        )}
+      </div>
+    </Container>
+  );
+};
 
-//   const stockList = stocks.map(stock => {
-//     return (
-//       <tr key={stock.symbol}>
-//           <td style={{ whiteSpace: 'nowrap' }}>
-//               <Link to={`/stock/${stock.symbol}`}>
-//                   {stock.name}
-//               </Link>
-//           </td>
-//           <td style={{ whiteSpace: 'nowrap' }}>
-//               {exchange == "LSE" ? `£` : `$`}
-              
-//               {stock.price.toFixed(2)}
-//           </td>
-//       </tr>
-//     );
-//   });
-
-//   return (
-//     <div>
-//       <AppNavbar/>
-//       <Container fluid>
-//         <h3>Stocks</h3>
-//         <div>
-//           <ButtonGroup>
-//             <Button color="primary" active={exchange === 'LSE'} onClick={() => handleExchangeChange('LSE')}>LSE</Button>
-//             <Button color="primary" active={exchange === 'NYSE'} onClick={() => handleExchangeChange('NYSE')}>NYSE</Button>
-//             <Button color="primary" active={exchange === 'NASDAQ'} onClick={() => handleExchangeChange('NASDAQ')}>NASDAQ</Button>
-//           </ButtonGroup>
-//         </div>
-//         <br></br>
-//         <Input
-//           type="text"
-//           placeholder="Search by name..."
-//           value={searchQuery}
-//           onChange={handleSearchChange}
-//           className="mb-3"
-//         />
-//         <Table className="mt-4">
-//           <thead>
-//           <tr>
-//             <th>Name</th>
-//             <th>Value</th>
-//           </tr>
-//           </thead>
-//           <tbody>
-//           {stockList}
-//           </tbody>
-//         </Table>
-//       </Container>
-//     </div>
-//   );
-// };
-
-// export default StockSearch;
+export default StockSearch;

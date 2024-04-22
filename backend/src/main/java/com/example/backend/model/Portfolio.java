@@ -4,13 +4,12 @@ package com.example.backend.model;
 
 import jakarta.persistence.*;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
+import com.example.backend.API;
 
-import java.util.ArrayList;
+
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 @Data
@@ -28,7 +27,11 @@ public class Portfolio {
 
 
 
-    private double value;
+    private double currentValue;
+
+
+
+    private double initialValue;
     public void setUser(User user) {
         this.user = user;
     }
@@ -67,18 +70,71 @@ public class Portfolio {
         this.stockMap = stockMap;
     }
 
-    public double getValue() {
-        return value;
+    public double getInitialValue() {
+        return initialValue;
     }
 
-    public void setValue(double value) {
-        this.value = value;
+    public void setInitialValue(double initialValue) {
+        this.initialValue = initialValue;
     }
 
-    public Portfolio(@NonNull String name, double value, Map<String, Double> stockMap) {
+    public double getCurrentValue() {
+        calculateCurrentValue();
+        return currentValue;
+    }
+
+    public void setCurrentValue(double currentValue) {
+        this.currentValue = currentValue;
+    }
+
+
+    public void calculateCurrentValue() {
+
+        double totalValue = 0.0;
+
+        if (stockMap.isEmpty()) {
+            setCurrentValue(totalValue);
+            return;
+        }
+
+        String tickers = String.join(",", stockMap.keySet());
+
+        Map<String, Double> prices = API.prices(tickers);
+
+
+        for (Map.Entry<String, Double> entry : stockMap.entrySet()) {
+            String ticker = entry.getKey();
+            double quantity = entry.getValue();
+
+            Double price = prices.get(ticker);
+
+            if (price == null) {
+                continue;
+            }
+
+            totalValue += price * quantity;
+        }
+
+        setCurrentValue(totalValue);
+    }
+
+
+    public Portfolio(@NonNull String name, Map<String, Double> stockMap, double initialValue) {
         this.name = name;
-        this.value = value;
         this.stockMap = stockMap;
+        this.initialValue = initialValue;
+        calculateCurrentValue();
+    }
+
+    public void addStock(String ticker, double quantity) {
+        if (stockMap.containsKey(ticker)) {
+            double currentQuantity = stockMap.get(ticker);
+            stockMap.put(ticker, currentQuantity + quantity);
+        } else {
+            stockMap.put(ticker, quantity);
+        }
+
+        calculateCurrentValue();
     }
 
     public Portfolio(){}

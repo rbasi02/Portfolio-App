@@ -1,4 +1,11 @@
+.add-stock-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+}
+
 .view-stock-container {
+    position: relative; 
     margin-top: 30px;
 }
 
@@ -14,13 +21,12 @@
     display: flex;
     align-items: center;
     text-align: center;
-
 }
 
 .stock-icon {
-    width: 50px; 
-    height: auto; 
-    margin-right: 10px; 
+    width: 50px;
+    height: auto;
+    margin-right: 10px;
     border-style: solid;
     border-width: 5px;
     background-color: black;
