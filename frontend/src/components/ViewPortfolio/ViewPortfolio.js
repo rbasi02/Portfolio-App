@@ -42,7 +42,7 @@ const ViewPortfolio = () => {
         quantity
       }));
   
-      const url = '/api/historical';
+      const url = `/api/historical`;
   
       // Define the request options
       const options = {

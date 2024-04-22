@@ -168,7 +168,7 @@ const PortfolioEdit = () => {
     });
 
     setPortfolio(initialFormState);
-    navigate(`/view/${id}`);
+    id == 'new' ? navigate(`/view/`) : navigate(`/view/${id}`);
   };
 
   useEffect(() => {
