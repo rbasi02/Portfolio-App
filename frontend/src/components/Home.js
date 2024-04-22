@@ -1,12 +1,11 @@
-import React, { useEffect, useState, useContext } from 'react';
+import React, { useContext } from 'react';
 import { Link } from 'react-router-dom';
-import { Button, Container, Spinner, Card, CardBody, CardImg, CardTitle, CardText, Row, Col, CardFooter } from 'reactstrap';
+import { Container, Card, CardBody, CardTitle, CardText, Row, CardFooter } from 'reactstrap';
 import '../App.css';
 import { UserContext } from '../App';
 
 const Home = () => {
   
-  const [loading, setLoading] = useState(false);
   const { user, authenticated } = useContext(UserContext);
   
 
@@ -74,17 +73,6 @@ const Home = () => {
   );
   
   
-
-
-  if (loading) {
-    return (
-      <div>
-        <Container fluid className="text-center mt-5">
-          <Spinner color="primary" />
-        </Container>
-      </div>
-    );
-  }
 
 
   return (

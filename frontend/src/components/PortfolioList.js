@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Button, ButtonGroup, Container, Label, Table, Spinner } from 'reactstrap';
-import AppNavbar from './NavBar';
+import { Button, Container, Table, Spinner } from 'reactstrap';
 import { Link } from 'react-router-dom';
 import { useCookies } from 'react-cookie';
 

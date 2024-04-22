@@ -1,12 +1,12 @@
-import React, { useEffect, useState } from 'react';
-import { Container, Button, ButtonGroup, Form, FormGroup, Label, Input, InputGroup, InputGroupText, Card, Modal, ModalHeader, ModalBody, ModalFooter, Table, FormText, Spinner } from 'reactstrap';
+import React, { useState } from 'react';
+import { Container, Button, ButtonGroup, Form, FormGroup, Label, Input, InputGroup, InputGroupText, Modal, ModalHeader, ModalBody, ModalFooter, Table, FormText, Spinner } from 'reactstrap';
 import { Link, useNavigate } from 'react-router-dom';
 
 import StepWizard from 'react-step-wizard';
 import { useCookies } from 'react-cookie';
 import { suggestStocks } from './GetSuggestedStocks';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCircleQuestion, faQuestion } from '@fortawesome/free-solid-svg-icons';
+import { faCircleQuestion } from '@fortawesome/free-solid-svg-icons';
 
 const CreatePortfolio = () => {
 

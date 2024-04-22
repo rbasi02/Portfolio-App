@@ -41,7 +41,6 @@ const ViewStock = () => {
             }
             const data = await response.json();
             setStockData(data);
-            console.log(data);
         } catch (error) {
             console.error(error);
             window.alert('Error. Please try again later.');

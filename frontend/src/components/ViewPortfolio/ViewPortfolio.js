@@ -3,7 +3,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useCookies } from 'react-cookie';
 import { aggregateAndSortData } from '../FormatForGraph';
 import { Chart } from 'react-google-charts';
-import { Container, Card, CardText, CardBody, CardTitle, Spinner, Modal, ModalHeader, ModalBody, ModalFooter, Button, FormGroup, Label, Input, Row, Col, CardHeader, CardFooter } from 'reactstrap';
+import { Container, Card, CardBody, Spinner, Button, Row, Col, CardHeader, CardFooter } from 'reactstrap';
 import { faEdit, faArrowUp, faArrowDown } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import './ViewPortfolio.css';
@@ -11,8 +11,6 @@ import './ViewPortfolio.css';
 
 const ViewPortfolio = () => {
   const [portfolio, setPortfolio] = useState(null);
-  const [totalValue, setTotalValue] = useState(0);
-  const [loading, setLoading] = useState(true);
   const { id } = useParams();
   const [cookies] = useCookies(['XSRF-TOKEN']);
   const [historicalData, setHistoricalData] = useState(null);
@@ -23,92 +21,77 @@ const ViewPortfolio = () => {
 
 
   useEffect(() => {
-    fetchStockData();
-  }, [id]);
-
-  const fetchStockData = async () => {
-    try {
-      fetch(`/api/portfolio/${id}`)
+    const fetchStockData = async () => {
+      try {
+        const response = await fetch(`/api/portfolio/${id}`);
+        if (!response.ok) {
+          throw new Error('Failed to fetch portfolio');
+        }
+        const data = await response.json();
+        setPortfolio(data);
+        getStockPrices(Object.keys(data.stockMap));
+        createQuantityArray(data);
+      } catch (error) {
+        console.error('Error fetching portfolio:', error);
+      }
+    };
+  
+    const createQuantityArray = (data) => {
+      const stocksWithQuantities = Object.entries(data.stockMap).map(([ticker, quantity]) => ({
+        ticker,
+        quantity
+      }));
+  
+      const url = '/api/historical';
+  
+      // Define the request options
+      const options = {
+        method: 'POST',
+        headers: {
+          'X-XSRF-TOKEN': cookies['XSRF-TOKEN'],
+          'Accept': 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(stocksWithQuantities) 
+      };
+  
+      fetch(url, options)
         .then(response => {
           if (!response.ok) {
-            throw new Error('Failed to fetch portfolio');
+            throw new Error('Network response was not ok');
           }
           return response.json();
         })
         .then(data => {
-          setPortfolio(data);
-          getStockPrices(Object.keys(data.stockMap));
-          createQuantityArray(data);
+          // console.log('Response from backend:', data);
+          setHistoricalData(data);
         })
         .catch(error => {
-          console.error('Error fetching portfolio:', error);
+          console.error('Error:', error);
         });
-    }
-    catch (error) {
-      console.error(error);
-    }
-    finally {
-      setLoading(false)
-    }
-
-  }
-  const createQuantityArray = (data) => {
-    console.log(data);
-    const stocksWithQuantities = Object.entries(data.stockMap).map(([ticker, quantity]) => ({
-      ticker,
-      quantity
-    }));
-
-    const url = '/api/historical';
-
-    // Define the request options
-    const options = {
-      method: 'POST',
-      headers: {
-        'X-XSRF-TOKEN': cookies['XSRF-TOKEN'],
-        'Accept': 'application/json',
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify(stocksWithQuantities) 
     };
-
-    fetch(url, options)
-      .then(response => {
-        if (!response.ok) {
-          throw new Error('Network response was not ok');
-        }
-        return response.json();
-      })
-      .then(data => {
-        console.log('Response from backend:', data);
-        setHistoricalData(data);
-      })
-      .catch(error => {
-        console.error('Error:', error);
-      });
-  }
-
-
-  const getStockPrices = async (tickers) => {
-    setLoading(true);
-    const tickersString = tickers.join(',');
-    fetch(`/api/prices/${tickersString}`)
-      .then(response => {
-        if (!response.ok) {
-          throw new Error('Failed to fetch stock prices');
-        }
-        return response.json();
-      })
-      .then(data => {
-        setPrices(data);
-        setLoading(false);
-      })
-      .catch(error => {
-        console.error('Error fetching stock prices:', error);
-        setLoading(false);
-      });
-
-  };
+  
+    const getStockPrices = async (tickers) => {
+      const tickersString = tickers.join(',');
+      fetch(`/api/prices/${tickersString}`)
+        .then(response => {
+          if (!response.ok) {
+            throw new Error('Failed to fetch stock prices');
+          }
+          return response.json();
+        })
+        .then(data => {
+          setPrices(data);
+        })
+        .catch(error => {
+          console.error('Error fetching stock prices:', error);
+        });
+    };
+  
+    fetchStockData();
+  }, [id, cookies, setPrices, setHistoricalData]);
+  
+  
 
   const handleCardClick = (ticker) => {
     navigate(`/stock/${ticker}`);
@@ -126,7 +109,6 @@ const ViewPortfolio = () => {
 
   const percentageChange = ((portfolio.currentValue - portfolio.initialValue) / portfolio.initialValue) * 100;
   const icon = percentageChange >= 0 ? faArrowUp : faArrowDown;
-  const iconColor = percentageChange >= 0 ? 'green' : 'red';
 
   return (
     <div>

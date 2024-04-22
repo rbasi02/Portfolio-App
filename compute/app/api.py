@@ -4,16 +4,8 @@ from fastapi.middleware.cors import CORSMiddleware
 import pandas as pd
 import numpy as np
 import time
-from datetime import datetime
-import math
 import requests
-from bokeh.io import output_file, show
-from bokeh.models import ColumnDataSource, CrosshairTool, HoverTool, NumeralTickFormatter
-from bokeh.plotting import figure
-from bokeh.layouts import column, row
-from bokeh.transform import cumsum
-from fastapi import Request
-from pydantic import BaseModel
+
 from typing import List
 
 
@@ -168,7 +160,6 @@ async def quantitiesFromTickers(tickers: str, risk: int):
 
 @app.post("/historical")
 async def historical(stock_quantities: List[dict]):
-    print(stock_quantities)
     # Initialize an empty DataFrame to store historical portfolio value data
     historical_portfolio_value = pd.DataFrame()
 
@@ -196,7 +187,6 @@ async def historical(stock_quantities: List[dict]):
     # Convert the total portfolio value to a dictionary for easy serialization
     portfolio_value_dict = total_portfolio_value.to_dict()
 
-    print(portfolio_value_dict)
     
     return portfolio_value_dict
 

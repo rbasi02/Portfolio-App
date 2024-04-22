@@ -45,18 +45,19 @@ const PortfolioEdit = () => {
   }, [id, setPortfolio]);
 
 
-  const calculatePortfolioValue = () => {
-    let total = 0;
-    for (const ticker in portfolio.stockMap) {
-      if (newStockPrice[ticker]) {
-        total += newStockPrice[ticker] * portfolio.stockMap[ticker];
-      }
-    }
-    return total;
-  };
 
 
   useEffect(() => {
+    const calculatePortfolioValue = () => {
+      let total = 0;
+      for (const ticker in portfolio.stockMap) {
+        if (newStockPrice[ticker]) {
+          total += newStockPrice[ticker] * portfolio.stockMap[ticker];
+        }
+      }
+      return total;
+    };
+  
     setTotalValue(calculatePortfolioValue());
   }, [newStockPrice, portfolio.stockMap]);
 
@@ -167,7 +168,7 @@ const PortfolioEdit = () => {
     });
 
     setPortfolio(initialFormState);
-    navigate('/portfolios');
+    navigate(`/view/${id}`);
   };
 
   useEffect(() => {
