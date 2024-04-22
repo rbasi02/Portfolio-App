@@ -1,83 +1,103 @@
-import React, { useEffect, useState } from 'react';
-import '../App.css';
-import AppNavbar from './AppNavbar';
+import React, { useEffect, useState, useContext } from 'react';
 import { Link } from 'react-router-dom';
-import { Button, Container } from 'reactstrap';
-import { useCookies } from 'react-cookie';
+import { Button, Container, Spinner, Card, CardBody, CardImg, CardTitle, CardText, Row, Col, CardFooter } from 'reactstrap';
+import AppNavbar from './NavBar';
+import '../App.css';
+import { UserContext } from '../App';
 
 const Home = () => {
-
-  const [authenticated, setAuthenticated] = useState(false);
+  
   const [loading, setLoading] = useState(false);
-  const [user, setUser] = useState(undefined);
-  const [cookies] = useCookies(['XSRF-TOKEN']);
+  const { user, authenticated } = useContext(UserContext);
+  
 
-  useEffect(() => {
-    setLoading(true);
-    fetch('api/user', { credentials: 'include' })
-      .then(response => response.text())
-      .then(body => {
-        if (body === '') {
-          setAuthenticated(false);
-        } else {
-          setUser(JSON.parse(body));
-          setAuthenticated(true);
-        }
-        setLoading(false);
-      });
-  }, [setAuthenticated, setLoading, setUser])
 
-  const login = () => {
-    let port = (window.location.port ? ':' + window.location.port : '');
-    if (port === ':3000') {
-      port = ':8080';
-    }
-    window.location.href = `//${window.location.hostname}${port}/api/private`;
-  }
+  
+  const message = user && (
+    <h2 className="mb-4">Welcome, {user.name}!</h2>
+  );
 
-  const logout = () => {
-    fetch('/api/logout', {
-      method: 'POST', credentials: 'include',
-      headers: { 'X-XSRF-TOKEN': cookies['XSRF-TOKEN'] }
-    })
-      .then(res => res.json())
-      .then(response => {
-        window.location.href = `${response.logoutUrl}?id_token_hint=${response.idToken}`
-          + `&post_logout_redirect_uri=${window.location.origin}`;
-      });
-  }
+  const buttons = authenticated && (
+    <div className='px-5 mx-5'>
+      <div className="row">
+        <div className="col-lg-6 mt-3">
+          <Card className="h-100">
+            <CardBody>
+              <CardTitle tag="h5">Manage Portfolios</CardTitle>
+              <CardText>View and edit all created portfolios.</CardText>
+            </CardBody>
+            <CardFooter>
+              <Link to="/portfolios" className="p-3 w-100 btn btn-primary btn-block">Manage</Link>
+            </CardFooter>
+          </Card>
+        </div>
+        <div className="col-lg-6 mt-3">
+          <Card className="h-100">
+            <CardBody>
+              <CardTitle tag="h5">View Portfolio</CardTitle>
+              <CardText>Choose a portfolio to view, see its stock allocation and how it is performing</CardText>
+            </CardBody>
+            <CardFooter>
+              <Link to="/view" className="p-3 w-100 btn btn-primary btn-block">Choose</Link>
+            </CardFooter>
+          </Card>
+        </div>
+      </div>
+      <div className="row mt-3">
+        <div className="col-lg-6 mt-3">
+          <Card className="h-100">
+            <CardBody>
+              <CardTitle tag="h5">Stock Search</CardTitle>
+              <CardText>
+                Search through all stocks, and sort by stock exchanges.
+              </CardText>
+            </CardBody>
+            <CardFooter>
+              <Link to="/search" className="p-3 w-100 btn btn-primary btn-block">View</Link>
+            </CardFooter>
+          </Card>
+        </div>
+        <div className="col-lg-6 mt-3">
+          <Card className="h-100">
+            <CardBody>
+              <CardTitle tag="h5">Create Portfolio</CardTitle>
+              <CardText>
+                Create a portfolio using LLM generation or by manually entering tickers, Modern Portfolio Theory can be applied to the chosen portfolio to determine portfolio allocation.
+              </CardText>
+            </CardBody>
+            <CardFooter>
+              <Link to="/createportfolio" className="p-3 w-100 btn btn-primary btn-block">Create</Link>
+            </CardFooter>
+          </Card>
+        </div>
+      </div>
+    </div>
+  );
+  
+  
 
-  const message = user ?
-    <h2>Welcome, {user.name}!</h2> :
-    <p>Please log in to manage your portfolio.</p>;
-
-  const button = authenticated ?
-    <div>
-      <Button color="link"><Link to="/portfolios">Manage Portfolios</Link></Button>
-      <br/>
-      <Button color="link"><Link to="/newportfolio">New Portfolio</Link></Button>
-      <br/>
-      <Button color="link"><Link to={`/stocks`}>Stock List</Link></Button>
-      <br/>
-      <Button color="link"><Link to={`/createportfolio`}>Create Portfolio</Link></Button>
-      <br/>
-      <Button color="link" onClick={logout}>Logout</Button>
-    </div> :
-    <Button color="primary" onClick={login}>Login</Button>;
 
   if (loading) {
-    return <p>Loading...</p>;
+    return (
+      <div>
+        <Container fluid className="text-center mt-5">
+          <Spinner color="primary" />
+        </Container>
+      </div>
+    );
   }
+
 
   return (
     <div>
-      <AppNavbar/>
-      <Container fluid>
+      <Container fluid className='text-center'>
         {message}
-        {button}
+        <Row className="justify-content-center">
+          {buttons}
+        </Row>
       </Container>
     </div>
   );
-}
+};
 
 export default Home;
