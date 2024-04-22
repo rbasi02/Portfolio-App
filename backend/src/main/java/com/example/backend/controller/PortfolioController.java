@@ -23,7 +23,7 @@ import java.util.*;
 
 
 @RestController
-@CrossOrigin(origins = "http://localhost:3000")
+@CrossOrigin(origins = "http://frontend:3000")
 @RequestMapping("/api")
 public class PortfolioController {
 
@@ -133,6 +133,8 @@ public class PortfolioController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
+
+
 
 
 

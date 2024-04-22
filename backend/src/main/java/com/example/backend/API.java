@@ -137,7 +137,7 @@ public class API {
                 .map(map -> (String) map.get("symbol"))
                 .collect(Collectors.joining(","));
 
-        String request = "http://localhost:8888/mpt/?risk=" + risk + "&tickers=" + tickers;
+        String request = "http://compute:8888/mpt/?risk=" + risk + "&tickers=" + tickers;
         try {
             ObjectMapper mapper = new ObjectMapper();
             URL url = new URL(request);
@@ -228,13 +228,11 @@ public class API {
     }
 
     public static ResponseEntity<Object> getHistoricalPortfolio(Object[] stocksWithQuantities) {
-        System.out.println(stocksWithQuantities);
         RestTemplate restTemplate = new RestTemplate();
-        String request = "http://localhost:8888/historical";
+        String request = "http://compute:8888/historical";
 
         try {
-            ResponseEntity<Object> response = restTemplate.postForEntity(request, stocksWithQuantities, Object.class);
-            return response;
+            return restTemplate.postForEntity(request, stocksWithQuantities, Object.class);
         } catch (RestClientException e) {
             System.err.println("Failed to send data to FastAPI: " + e.getMessage());
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Failed to send data to FastAPI: " + e.getMessage());
