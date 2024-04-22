@@ -1,0 +1,37 @@
+
+
+.view-stock-container {
+    position: relative;
+    margin-top: 30px;
+}
+
+.portfolio-info {
+    margin-top: 20px;
+}
+
+.portfolio-value {
+    font-size: 24px;
+    margin-bottom: 10px;
+}
+
+.change-info {
+    display: flex;
+    align-items: center;
+}
+
+.change-icon {
+    margin-right: 5px;
+    font-size: 20px;
+}
+
+.change-percentage {
+    font-size: 20px;
+}
+
+.positive {
+    color: green;
+}
+
+.negative {
+    color: red;
+}

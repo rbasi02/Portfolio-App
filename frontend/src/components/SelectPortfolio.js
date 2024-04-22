@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Card, CardBody, CardHeader, CardText, Container, Button, Spinner, CardFooter } from 'reactstrap';
+import { Card, CardBody, CardHeader, CardText, Container, Button, Spinner } from 'reactstrap';
 import { useNavigate, Link } from 'react-router-dom';
 import { useCookies } from 'react-cookie';
 
@@ -14,7 +14,7 @@ const SelectPortfolio = () => {
   };
 
   const handleEditClick = (id) => {
-    navigate(`/portfolios/${id}`); // Navigate to the edit page for the specific portfolio
+    navigate(`/portfolios/${id}`); 
   };
 
   const handleDeleteClick = async (id) => {
@@ -28,7 +28,7 @@ const SelectPortfolio = () => {
         },
         credentials: 'include'
       });
-      fetchPortfolios(); // Fetch portfolios again after successful deletion
+      fetchPortfolios(); 
     } catch (error) {
       console.error('Error deleting portfolio:', error);
       window.alert('Error deleting portfolio. Please try again later.');
@@ -58,17 +58,17 @@ const SelectPortfolio = () => {
   if (loading) {
     return (
       <Container className="mt-4">
-      <h2 className="mb-3">Select Portfolio</h2>
-      <Spinner>Loading...</Spinner>
-    </Container>
+        <h2 className="mb-3">Select Portfolio</h2>
+        <Spinner>Loading...</Spinner>
+      </Container>
     )
   }
 
   return (
     <Container className="mt-4">
       <div className="float-end">
-          <Button color="success" tag={Link} to="/portfolios/new">Add Portfolio</Button>
-        </div>
+        <Button color="success" tag={Link} to="/portfolios/new">Add Portfolio</Button>
+      </div>
       <h2 className="mb-3">Select Portfolio</h2>
       {portfolios.length === 0 ? (
         <div>
@@ -77,7 +77,7 @@ const SelectPortfolio = () => {
         </div>
       ) : (
         portfolios.map(portfolio => (
-          <Card key={portfolio.id} className="mb-3 clickable-card">
+          <Card key={portfolio.id} className="mb-3">
             <CardHeader className="d-flex justify-content-between align-items-center">
               <h3 className="card-title">{portfolio.name}</h3>
               <div className='d-flex justify-content-between'>
@@ -88,8 +88,8 @@ const SelectPortfolio = () => {
             </CardHeader>
             <CardBody className="d-flex justify-content-between align-items-center">
               <div>
+                <h4>Stocks: </h4>
                 <CardText>
-                  <p>Stocks: </p>
                   {Object.keys(portfolio.stockMap).map((stockSymbol, index) => (
                     <span key={index}>
                       <b>

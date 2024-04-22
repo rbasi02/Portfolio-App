@@ -1,7 +1,6 @@
 package com.example.backend.controller;
 
 
-import com.example.backend.API;
 import com.example.backend.dto.PortfolioDto;
 import com.example.backend.model.Portfolio;
 import com.example.backend.model.User;
@@ -11,20 +10,17 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.web.bind.annotation.*;
 
 import jakarta.validation.Valid;
 
-import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.security.Principal;
 import java.util.*;
 
-import static java.lang.Long.parseLong;
 
 @RestController
 @CrossOrigin(origins = "http://localhost:3000")
@@ -55,7 +51,6 @@ public class PortfolioController {
 
 
 
-    // Convert Portfolio to PortfolioDto
     private PortfolioDto convertToDto(Portfolio portfolio) {
         return new PortfolioDto(portfolio.getId(), portfolio.getName(),portfolio.getStockMap(), portfolio.getCurrentValue(), portfolio.getInitialValue());
     }
@@ -68,7 +63,6 @@ public class PortfolioController {
             String userId = details.get("sub").toString();
             Portfolio portfolio = new Portfolio(portfolioDto.getName(), portfolioDto.getStockMap(), portfolioDto.getInitialValue());
 
-            // check to see if user already exists
             Optional<User> user = userRepository.findById(userId);
             portfolio.setUser(user.orElse(new User(userId,
                     details.get("name").toString(), details.get("email").toString())));
@@ -79,21 +73,19 @@ public class PortfolioController {
             return ResponseEntity.created(new URI("/api/portfolio/" + result.getId()))
                     .body(result);
         } catch (Exception e) {
-            // Log the error message when access is denied (403 Forbidden)
             System.out.println("Access denied: {}" + e.getMessage());
-            throw e; // Rethrow the exception to propagate it up the call stack
+            throw e;
         }
     }
 
     @PutMapping("/portfolio/{id}")
     public ResponseEntity<Portfolio> updatePortfolio(@PathVariable Long id,
                                                      @Valid @RequestBody PortfolioDto portfolioDto,
-                                                     @AuthenticationPrincipal OAuth2User principal) throws URISyntaxException {
+                                                     @AuthenticationPrincipal OAuth2User principal) {
         log.info("Request to update portfolio: {}", portfolioDto);
         Map<String, Object> details = principal.getAttributes();
         String userId = details.get("sub").toString();
 
-        // Retrieve portfolio from database
         Optional<Portfolio> existingPortfolio = portfolioRepository.findById(id);
         if (existingPortfolio.isEmpty()) {
             return ResponseEntity.notFound().build();
@@ -101,7 +93,6 @@ public class PortfolioController {
 
         Portfolio portfolio = existingPortfolio.get();
 
-        // Check if the portfolio belongs to the authenticated user
         if (!portfolio.getUser().getId().equals(userId)) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         }
@@ -110,10 +101,8 @@ public class PortfolioController {
         portfolio.setName(portfolioDto.getName());
         portfolio.calculateCurrentValue();
 
-        // Save updated portfolio
         Portfolio result = portfolioRepository.save(portfolio);
 
-        // Return response
         return ResponseEntity.ok(result);
     }
 
@@ -122,33 +111,6 @@ public class PortfolioController {
         log.info("Request to delete portfolio: {}", id);
         portfolioRepository.deleteById(id);
         return ResponseEntity.ok().build();
-    }
-
-    @GetMapping("price/{ticker}")
-    public ResponseEntity<?> getPrice(@PathVariable String ticker) {
-        return new ResponseEntity<>(API.newStock(ticker), HttpStatus.OK);
-    }
-
-    @GetMapping("prices/{tickers}")
-    public ResponseEntity<?> getPrices(@PathVariable String tickers) {
-        Map<String, Double> prices = API.prices(tickers);
-        return new ResponseEntity<>(prices, HttpStatus.OK);
-    }
-
-    @PostMapping("quantity")
-    public List<Map<String, Object>> getQuantities(@RequestBody Map<String, Object> requestData) {
-        // Extract data from the request body
-        List<Map<String, Object>> stockMap = (List<Map<String, Object>>) requestData.get("stockMap");
-        double spend = Double.parseDouble((String) requestData.get("spend"));
-        int risk = (int) requestData.get("risk");
-        List<Map<String, Object>> updatedStockMap = API.getQuantityWithAmount(stockMap, spend, risk);
-
-        // Process the data as needed
-        // Update the quantity values for each stock using stockMap
-        // Update other logic using spend
-
-        // Return the updated stockMap
-        return updatedStockMap;
     }
 
     @PostMapping("/portfolio/{id}/add")
@@ -161,7 +123,7 @@ public class PortfolioController {
             if (optionalPortfolio.isPresent()) {
                 Portfolio portfolio = optionalPortfolio.get();
                 portfolio.addStock(stockTicker, stockQuantity);
-                portfolio.calculateCurrentValue(); // Recalculate portfolio value after adding the stock
+                portfolio.calculateCurrentValue();
                 Portfolio savedPortfolio = portfolioRepository.save(portfolio);
                 return ResponseEntity.ok(savedPortfolio);
             } else {
@@ -171,5 +133,7 @@ public class PortfolioController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
+
+
 
 }

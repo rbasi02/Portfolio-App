@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Button, ButtonGroup, Container, Label, Table, Spinner } from 'reactstrap';
-import AppNavbar from './NavBar';
+import { Button, Container, Table, Spinner } from 'reactstrap';
 import { Link } from 'react-router-dom';
 import { useCookies } from 'react-cookie';
 
@@ -41,9 +40,6 @@ const PortfolioList = () => {
     return (
       <div>
         <Container fluid>
-          <div className="float-end">
-            <Button color="success" tag={Link} to="/portfolios/new">Add Portfolio</Button>
-          </div>
           <h3>Portfolios</h3>
           <Spinner>Loading...</Spinner>
         </Container>
@@ -72,7 +68,7 @@ const PortfolioList = () => {
     <div>
       <Container fluid>
         <div className="float-end">
-          <Button color="success" tag={Link} to="/portfolios/new">Add Portfolio</Button>
+          <Button color="success" tag={Link} to="/portfolios/new">New Portfolio</Button>
         </div>
         <h3>Portfolios</h3>
         <Table className="mt-4">

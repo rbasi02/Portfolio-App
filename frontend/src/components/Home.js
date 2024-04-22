@@ -1,13 +1,11 @@
-import React, { useEffect, useState, useContext } from 'react';
+import React, { useContext } from 'react';
 import { Link } from 'react-router-dom';
-import { Button, Container, Spinner, Card, CardBody, CardImg, CardTitle, CardText, Row, Col, CardFooter } from 'reactstrap';
-import AppNavbar from './NavBar';
+import { Container, Card, CardBody, CardTitle, CardText, Row, CardFooter } from 'reactstrap';
 import '../App.css';
 import { UserContext } from '../App';
 
 const Home = () => {
   
-  const [loading, setLoading] = useState(false);
   const { user, authenticated } = useContext(UserContext);
   
 
@@ -21,7 +19,7 @@ const Home = () => {
     <div className='px-5 mx-5'>
       <div className="row">
         <div className="col-lg-6 mt-3">
-          <Card className="h-100">
+          <Card className="h-100" color='light'>
             <CardBody>
               <CardTitle tag="h5">Manage Portfolios</CardTitle>
               <CardText>View and edit all created portfolios.</CardText>
@@ -32,20 +30,20 @@ const Home = () => {
           </Card>
         </div>
         <div className="col-lg-6 mt-3">
-          <Card className="h-100">
+          <Card className="h-100" color='light'>
             <CardBody>
               <CardTitle tag="h5">View Portfolio</CardTitle>
               <CardText>Choose a portfolio to view, see its stock allocation and how it is performing</CardText>
             </CardBody>
             <CardFooter>
-              <Link to="/view" className="p-3 w-100 btn btn-primary btn-block">Choose</Link>
+              <Link to="/view" className="p-3 w-100 btn btn-primary btn-block">View</Link>
             </CardFooter>
           </Card>
         </div>
       </div>
       <div className="row mt-3">
         <div className="col-lg-6 mt-3">
-          <Card className="h-100">
+          <Card className="h-100" color='light'>
             <CardBody>
               <CardTitle tag="h5">Stock Search</CardTitle>
               <CardText>
@@ -53,12 +51,12 @@ const Home = () => {
               </CardText>
             </CardBody>
             <CardFooter>
-              <Link to="/search" className="p-3 w-100 btn btn-primary btn-block">View</Link>
+              <Link to="/search" className="p-3 w-100 btn btn-primary btn-block">Search</Link>
             </CardFooter>
           </Card>
         </div>
         <div className="col-lg-6 mt-3">
-          <Card className="h-100">
+          <Card className="h-100" color='light'>
             <CardBody>
               <CardTitle tag="h5">Create Portfolio</CardTitle>
               <CardText>
@@ -75,17 +73,6 @@ const Home = () => {
   );
   
   
-
-
-  if (loading) {
-    return (
-      <div>
-        <Container fluid className="text-center mt-5">
-          <Spinner color="primary" />
-        </Container>
-      </div>
-    );
-  }
 
 
   return (

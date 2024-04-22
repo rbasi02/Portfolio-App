@@ -1,4 +1,4 @@
-package com.example.backend.controller;
+package com.example.backend.web;
 
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
