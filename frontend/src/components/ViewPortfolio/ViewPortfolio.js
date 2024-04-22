@@ -42,7 +42,7 @@ const ViewPortfolio = () => {
         quantity
       }));
   
-      const url = '/api/historical';
+      const url = `/api/historical`;
   
       // Define the request options
       const options = {
@@ -163,7 +163,7 @@ const ViewPortfolio = () => {
             chartType="LineChart"
             loader={<div>Loading Chart</div>}
             data={[
-              ['Month', 'Average Price (USD)'],
+              ['Month', 'Historical Portfolio Value (USD)'],
               ...aggregateAndSortData(historicalData)
             ]}
             options={{

@@ -5,6 +5,7 @@ services:
       context: frontend
     environment:
       NODE_ENV: production
+      REACT_APP_OPENAI_KEY: ${OPENAI_API_KEY}
     ports:
       - 3000:3000
     depends_on:
