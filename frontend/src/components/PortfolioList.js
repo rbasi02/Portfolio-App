@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Button, ButtonGroup, Container, Label, Table } from 'reactstrap';
-import AppNavbar from './AppNavbar';
+import { Button, ButtonGroup, Container, Label, Table, Spinner } from 'reactstrap';
+import AppNavbar from './NavBar';
 import { Link } from 'react-router-dom';
 import { useCookies } from 'react-cookie';
 
@@ -17,7 +17,6 @@ const PortfolioList = () => {
     fetch('api/portfolios')
       .then(response => response.json())
       .then(data => {
-        console.log(data);
         setPortfolios(data);
         setLoading(false);
       })
@@ -39,41 +38,54 @@ const PortfolioList = () => {
   }
 
   if (loading) {
-    return <p>Loading...</p>;
+    return (
+      <div>
+        <Container fluid>
+          <div className="float-end">
+            <Button color="success" tag={Link} to="/portfolios/new">Add Portfolio</Button>
+          </div>
+          <h3>Portfolios</h3>
+          <Spinner>Loading...</Spinner>
+        </Container>
+      </div>
+    );
   }
 
   const portfolioList = portfolios.map(portfolio => {
     return <tr key={portfolio.id}>
-      <td style={{whiteSpace: 'nowrap'}}>{portfolio.name}</td>
-      <td style={{whiteSpace: 'nowrap'}}>${portfolio.value.toFixed(2)}</td>
+      <td style={{ whiteSpace: 'nowrap' }}>{portfolio.name}</td>
+      <td style={{ whiteSpace: 'nowrap' }}>${portfolio.currentValue.toFixed(2)}</td>
+      <td style={{ whiteSpace: 'nowrap' }}>
+        {Object.keys(portfolio.stockMap).map((stockSymbol, index) => (
+          <span key={index}>{stockSymbol}{index < Object.keys(portfolio.stockMap).length - 1 ? ', ' : ''}</span>
+        ))}
+        <br />
+      </td>
       <td>
-        <ButtonGroup>
-          <Button size="sm" color="primary" tag={Link} to={"/portfolios/" + portfolio.id}>Edit</Button>
-          <Button size="sm" color="danger" onClick={() => remove(portfolio.id)}>Delete</Button>
-        </ButtonGroup>
+          <Button className='mx-1' color="primary" tag={Link} to={"/portfolios/" + portfolio.id}>Edit</Button>
+          <Button color="danger" onClick={() => remove(portfolio.id)}>Delete</Button>
       </td>
     </tr>
   });
 
   return (
     <div>
-      <AppNavbar/>
       <Container fluid>
         <div className="float-end">
           <Button color="success" tag={Link} to="/portfolios/new">Add Portfolio</Button>
         </div>
-        
-        <h3>Portfolio</h3>
+        <h3>Portfolios</h3>
         <Table className="mt-4">
           <thead>
-          <tr>
-            <th>Name</th>
-            <th>Value</th>
-            <th>Stocks</th>
-          </tr>
+            <tr>
+              <th>Name</th>
+              <th>Value</th>
+              <th>Stocks</th>
+              <th>Action</th>
+            </tr>
           </thead>
           <tbody>
-          {portfolioList}
+            {portfolioList}
           </tbody>
         </Table>
       </Container>
