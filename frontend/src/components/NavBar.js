@@ -1,8 +1,6 @@
 import React, { useState, useContext } from 'react';
 import { Collapse, Nav, Navbar, NavbarBrand, NavbarToggler, NavItem, NavLink } from 'reactstrap';
 import { Link } from 'react-router-dom';
-import { useCookies } from 'react-cookie';
-import { Button, ButtonGroup } from 'reactstrap';
 import { UserContext } from '../App';
 
 
@@ -12,8 +10,7 @@ import { UserContext } from '../App';
 const NavBar = () => {
 
   const [isOpen, setIsOpen] = useState(false);
-  const [cookies] = useCookies(['XSRF-TOKEN']);
-  const { user, authenticated, logout } = useContext(UserContext);
+  const { logout } = useContext(UserContext);
 
 
   return (

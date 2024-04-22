@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Card, CardBody, CardHeader, CardText, Container, Button, Spinner, CardFooter } from 'reactstrap';
+import { Card, CardBody, CardHeader, CardText, Container, Button, Spinner } from 'reactstrap';
 import { useNavigate, Link } from 'react-router-dom';
 import { useCookies } from 'react-cookie';
 
