@@ -163,7 +163,7 @@ const ViewPortfolio = () => {
             chartType="LineChart"
             loader={<div>Loading Chart</div>}
             data={[
-              ['Month', 'Average Price (USD)'],
+              ['Month', 'Historical Portfolio Value (USD)'],
               ...aggregateAndSortData(historicalData)
             ]}
             options={{
