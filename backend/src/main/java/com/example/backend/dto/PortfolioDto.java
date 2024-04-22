@@ -7,17 +7,32 @@ public class PortfolioDto {
     private String name;
     private Map<String, Double> stockMap;
 
-    private double value;
+    private double currentValue;
 
-    public PortfolioDto(Long id, String name, Map<String, Double> stockMap, double value) {
+    private double initialValue;
+
+
+    public PortfolioDto(Long id, String name, Map<String, Double> stockMap) {
         this.id = id;
         this.name = name;
         this.stockMap = stockMap;
-        this.value = value;
     }
 
 
-    // Getters and setters
+
+    public PortfolioDto(Long id, String name, Map<String, Double> stockMap,double currentValue, double initialValue) {
+        this.id = id;
+        this.name = name;
+        this.stockMap = stockMap;
+        this.currentValue = currentValue;
+        this.initialValue = initialValue;
+    }
+
+    public PortfolioDto() {
+
+    }
+
+
     public String getName() {
         return name;
     }
@@ -38,11 +53,19 @@ public class PortfolioDto {
         this.id = id;
     }
 
-    public double getValue() {
-        return value;
+    public double getCurrentValue() {
+        return currentValue;
     }
 
-    public void setValue(double value) {
-        this.value = value;
+    public void setCurrentValue(double currentValue) {
+        this.currentValue = currentValue;
+    }
+
+    public double getInitialValue() {
+        return initialValue;
+    }
+
+    public void setInitialValue(double initialValue) {
+        this.initialValue = initialValue;
     }
 }
