@@ -12,6 +12,13 @@ export const suggestStocks = async (words, amount) => {
         return data;
     };
 
+    const fetchPriceToBookRatios = async (tickers) => {
+        const response = await fetch(`/api/pb/${tickers}`);
+        const data = await response.json();
+        return data;
+
+    };
+
 
     try {
         const chatCompletion = await openai.chat.completions.create({
@@ -32,39 +39,39 @@ export const suggestStocks = async (words, amount) => {
 
         const { stocks } = parsedResponse;
         
-        // Track unique symbols to avoid duplicates
         const uniqueSymbols = new Set();
 
-        // Format and filter stocks
         let formattedStocks = stocks.map(stock => ({
             symbol: stock.symbol,
             name: stock.name,
             price: 0,
             quantity: 0
         })).filter(stock => {
-            // Check for duplicates
             if (uniqueSymbols.has(stock.symbol)) {
-                return false; // Skip duplicate
+                return false; 
             } else {
-                uniqueSymbols.add(stock.symbol); // Add symbol to set
+                uniqueSymbols.add(stock.symbol); 
                 return true;
             }
         }).map((stock, index) => ({
-            id: index + 1, // Assign sequential IDs
+            id: index + 1, 
             ...stock
         }));
 
         const tickers = stocks.map(stock => stock.symbol).join(',');
         const prices = await fetchStockPrices(tickers);
-        // Assign prices
+        const pbRatios = await fetchPriceToBookRatios(tickers);
         formattedStocks = formattedStocks.filter(stock => {
             const ticker = stock.symbol;
             if (prices.hasOwnProperty(ticker)) {
                 const price = prices[ticker];
                 stock.price = price;
-                return price >= 5;
             }
-            return false;
+            if (pbRatios.hasOwnProperty(ticker)) {
+                const pbRatio = pbRatios[ticker];
+                stock.pbRatio = pbRatio;
+            }
+            return prices.hasOwnProperty(ticker) && pbRatios.hasOwnProperty(ticker) && prices[ticker] >= 5;
         });
 
         return { formattedStocks };

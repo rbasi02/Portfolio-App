@@ -5,7 +5,6 @@ public class SimplifiedStock {
     private String name;
     private Double price;
 
-    // Constructor, getters, and setters
 
 
     public SimplifiedStock(String symbol, String name, Double price) {

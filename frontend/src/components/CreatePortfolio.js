@@ -1,11 +1,12 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Container, Button, ButtonGroup, Form, FormGroup, Label, Input, InputGroup, InputGroupText, Modal, ModalHeader, ModalBody, ModalFooter, Table, FormText, Spinner } from 'reactstrap';
 import { Link, useNavigate } from 'react-router-dom';
 
 import StepWizard from 'react-step-wizard';
 import { useCookies } from 'react-cookie';
 import { suggestStocks } from './GetSuggestedStocks';
-
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faCircleQuestion } from '@fortawesome/free-solid-svg-icons';
 
 const CreatePortfolio = () => {
 
@@ -15,7 +16,7 @@ const CreatePortfolio = () => {
   const initialFormState = {
     name: '',
     stockMap: {},
-    value: 0
+    currentValue: 0
   };
   const [portfolio, setPortfolio] = useState(initialFormState);
 
@@ -26,8 +27,8 @@ const CreatePortfolio = () => {
         <hr></hr>
         <StepWizard>
           <Step1 investmentAmount={investmentAmount} setInvestmentAmount={setInvestmentAmount} portfolio={portfolio} setPortfolio={setPortfolio} />
-          <Step2 investmentAmount={investmentAmount} setInvestmentAmount={setInvestmentAmount} portfolio={portfolio} setPortfolio={setPortfolio} totalValue={totalValue} setTotalValue={setTotalValue} cookies={cookies}/>
-          <Step3 portfolio={portfolio} setPortfolio={setPortfolio} cookies={cookies} />
+          <Step2 investmentAmount={investmentAmount} setInvestmentAmount={setInvestmentAmount} portfolio={portfolio} setPortfolio={setPortfolio} totalValue={totalValue} setTotalValue={setTotalValue} cookies={cookies} />
+          <Step3 portfolio={portfolio} setPortfolio={setPortfolio} cookies={cookies} totalValue={totalValue} />
         </StepWizard>
       </Container>
     </div>
@@ -45,7 +46,7 @@ const Step1 = ({ investmentAmount, setInvestmentAmount, ...props }) => {
       <h4>Investment Amount</h4>
       <Form>
         <FormGroup>
-          <Label for="investmentAmount">Enter the amount you wish to invest in this portfolio:</Label>
+          <Label for="investmentAmount">Enter the amount you wish to invest in this portfolio (minimum $100)</Label>
           <InputGroup>
             <InputGroupText>
               $
@@ -101,7 +102,6 @@ const Step2 = ({ investmentAmount, setInvestmentAmount, portfolio, setPortfolio,
           </Button>{' '}
         </ModalFooter>
       </Modal>
-      {/* Conditionally render AI or Manual Input based on user's choice */}
       <hr></hr>
       {selectedOption === 'ai' && <Step2AI investmentAmount={investmentAmount} setInvestmentAmount={setInvestmentAmount} portfolio={portfolio} setPortfolio={setPortfolio} nextStep={props.nextStep} totalValue={totalValue} setTotalValue={setTotalValue} cookies={cookies} />}
       {selectedOption === 'manual' && <Step2Manual />}
@@ -113,10 +113,11 @@ const Step2 = ({ investmentAmount, setInvestmentAmount, portfolio, setPortfolio,
 function Step2AI({ investmentAmount, setInvestmentAmount, portfolio, setPortfolio, totalValue, setTotalValue, cookies, ...props }) {
 
   const [inputWords, setInputWords] = useState('');
-  const [amount, setAmount] = useState(5);
+  const [amount, setAmount] = useState(7);
   const [suggestedStocks, setSuggestedStocks] = useState([]);
   const [loading, setLoading] = useState(false);
   const [risk, setRisk] = useState(2);
+
 
 
   const handleInputChange = (e) => {
@@ -185,23 +186,33 @@ function Step2AI({ investmentAmount, setInvestmentAmount, portfolio, setPortfoli
     }
   }
 
+  function calculatePBTextColor(pbRatio) {
+    const hue = Math.max(0, Math.min(120 - (pbRatio - 1) * 60, 120));
+    return `hsl(${hue}, 100%, 50%)`;
+  }
+
 
   const generatePortfolioAI = () => {
     const stockMap = suggestedStocks.reduce((map, stock) => {
       map[stock.symbol] = stock.quantity;
       return map;
     }, {});
-    
-    // Set the portfolio with both stockMap and value
+
     const updatedPortfolio = {
       ...portfolio,
       stockMap: stockMap,
-      value: totalValue
+      currentValue: totalValue
     };
-    // Update the portfolio state
     setPortfolio(updatedPortfolio);
-    // Move to the next step
     props.nextStep();
+  };
+
+  const handleRemoveStock = (index) => {
+    const updatedSuggestedStocks = [...suggestedStocks];
+    updatedSuggestedStocks.splice(index, 1);
+    setSuggestedStocks(updatedSuggestedStocks);
+    calculatePortfolioValue(updatedSuggestedStocks);
+
   };
 
   if (loading) {
@@ -210,11 +221,10 @@ function Step2AI({ investmentAmount, setInvestmentAmount, portfolio, setPortfoli
 
   return (
     <div>
-
       <h4>Portfolio Generation</h4>
       <Form>
         <FormGroup>
-          <Label for="inputWords">Enter words separated by commas</Label>
+          <Label for="inputWords">Enter stock preferences, comma separated</Label>
           <Input
             type="text"
             name="inputWords"
@@ -225,7 +235,7 @@ function Step2AI({ investmentAmount, setInvestmentAmount, portfolio, setPortfoli
           />
         </FormGroup>
         <FormGroup>
-          <Label for="amount">Enter the amount of stocks to generate (minimum 5, maximum 20):</Label>
+          <Label for="amount">Enter the amount of stocks to generate (minimum 7, maximum 20)</Label>
           <InputGroup>
             <Input
               type="number"
@@ -253,14 +263,23 @@ function Step2AI({ investmentAmount, setInvestmentAmount, portfolio, setPortfoli
             </div>
           </InputGroup>
           <FormText>
-            {risk === 1 ? <p>Minimum risk creates a portfolio with low variance</p> : risk===2 ? <p>Moderate risk prioritises sharpe ratio</p> : <p>Maximum return creates a portfolio with the highest returns based on historical performance</p>}
+            {risk === 1 ? <p>Minimum risk creates a portfolio with low variance</p> : risk === 2 ? <p>Moderate risk prioritises sharpe ratio</p> : <p>Maximum return creates a portfolio with the highest returns based on historical performance</p>}
 
           </FormText>
         </FormGroup>
 
-        <Button color="primary" disabled={!inputWords || amount < 5 || amount > 20} onClick={handleGenerateStocks}>Generate Stocks</Button>
+        <div className="d-flex justify-content-between align-items-center">
+          <Button color="primary" disabled={!inputWords || amount < 7 || amount > 20} onClick={handleGenerateStocks}>Generate Stocks</Button>
+          <Button color='secondary' tag={Link} to='https://www.investopedia.com/investing/using-price-to-book-ratio-evaluate-companies/' target="_blank">
+            <FontAwesomeIcon icon={faCircleQuestion} /> P/B Ratio
+          </Button>
+        </div>
+
+  
+
+
       </Form>
-      <h5 className="mt-4">Suggested Stocks:</h5>
+      <h5 className="mt-4">Suggested Stocks</h5>
       <Table>
         <thead>
           <tr>
@@ -268,6 +287,8 @@ function Step2AI({ investmentAmount, setInvestmentAmount, portfolio, setPortfoli
             <th>Stock Price</th>
             <th>Number of Shares</th>
             <th>Percentage of Portfolio</th>
+            <th>P/B Ratio</th>
+            <th>Action</th>
           </tr>
         </thead>
         <tbody>
@@ -277,6 +298,14 @@ function Step2AI({ investmentAmount, setInvestmentAmount, portfolio, setPortfoli
               <td>${stock.price.toFixed(2)}</td>
               <td>{stock.quantity}</td>
               <td>{((stock.quantity * stock.price) / totalValue * 100).toFixed(2)}%</td>
+              <td style={{ color: calculatePBTextColor(stock.pbRatio) }}>
+                {stock.pbRatio.toFixed(2)}
+              </td>
+              <td>
+                <Button color="danger" size="sm" onClick={() => handleRemoveStock(index)}>
+                  Remove
+                </Button>
+              </td>
             </tr>
           ))}
         </tbody>
@@ -284,7 +313,6 @@ function Step2AI({ investmentAmount, setInvestmentAmount, portfolio, setPortfoli
       <div><b>Total Portfolio Value: ${totalValue.toFixed(2)}</b></div>
       <hr></hr>
       <Button color='primary' size='lg' disabled={suggestedStocks.length === 0} onClick={generatePortfolioAI}>Next</Button>
-
     </div>
   );
 }
@@ -293,20 +321,16 @@ function Step2Manual() {
 
   return (
     <div>
-            <h4>Manual Portfolio Creation</h4>
-            <br/>
-
+      <h4>Manual Portfolio Creation</h4>
       <Link to="/portfolios/new" className="btn btn-primary btn-block">Click here</Link>
     </div>
   );
 }
 
-function Step3({ portfolio, setPortfolio, cookies, ...props }) {
+function Step3({ portfolio, setPortfolio, cookies, totalValue, ...props }) {
   const navigate = useNavigate();
 
-  // Placeholder function to handle saving portfolio
   const handleSave = async () => {
-    // Perform actions to save portfolio object and send it to backend
     await fetch(`/api/portfolio`, {
       method: 'POST',
       headers: {
@@ -317,11 +341,12 @@ function Step3({ portfolio, setPortfolio, cookies, ...props }) {
       body: JSON.stringify({
         name: portfolio.name,
         stockMap: portfolio.stockMap,
-        value: 0
+        currentValue: totalValue,
+        initialValue: totalValue
       }),
       credentials: 'include'
     });
-    navigate('/portfolios');
+    navigate('/view');
   };
 
   const handleName = (event) => {

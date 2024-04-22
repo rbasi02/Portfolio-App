@@ -11,11 +11,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 @SpringBootApplication
-public class PolygonApplication {
+public class BackendApplication {
     public static List<Portfolio> portfolios = new ArrayList<>();
 
     public static void main(String[] args) {
-        SpringApplication.run(PolygonApplication.class, args);
+        SpringApplication.run(BackendApplication.class, args);
     }
 
     @Bean

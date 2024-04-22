@@ -45,18 +45,19 @@ const PortfolioEdit = () => {
   }, [id, setPortfolio]);
 
 
-  const calculatePortfolioValue = () => {
-    let total = 0;
-    for (const ticker in portfolio.stockMap) {
-      if (newStockPrice[ticker]) {
-        total += newStockPrice[ticker] * portfolio.stockMap[ticker];
-      }
-    }
-    return total;
-  };
 
 
   useEffect(() => {
+    const calculatePortfolioValue = () => {
+      let total = 0;
+      for (const ticker in portfolio.stockMap) {
+        if (newStockPrice[ticker]) {
+          total += newStockPrice[ticker] * portfolio.stockMap[ticker];
+        }
+      }
+      return total;
+    };
+  
     setTotalValue(calculatePortfolioValue());
   }, [newStockPrice, portfolio.stockMap]);
 
@@ -167,10 +168,9 @@ const PortfolioEdit = () => {
     });
 
     setPortfolio(initialFormState);
-    navigate('/portfolios');
+    navigate(`/view/${id}`);
   };
 
-  // Update the Save button state
   useEffect(() => {
     const isPortfolioNotEmpty = Object.keys(portfolio.stockMap).length > 0;
     const isPortfolioNameNotEmpty = portfolio.name.trim() !== '';
@@ -178,9 +178,15 @@ const PortfolioEdit = () => {
   }, [portfolio]);
 
 
-  const title = <h2>{id !== "new" ? 'Edit Portfolio' : 'Add Portfolio'}</h2>;
+  const title = <h2>{id !== "new" ? 'Edit Portfolio' : 'New Portfolio'}</h2>;
+
   if (loading & modal === false) {
-    return <Spinner>Loading...</Spinner>;
+    return (
+      <Container className="mt-4">
+        <h2 className="mb-3">Loading Portfolio</h2>
+        <Spinner>Loading...</Spinner>
+      </Container>
+    )
   }
 
   return (
@@ -270,7 +276,6 @@ const PortfolioEdit = () => {
 
             </ModalFooter>
           </Modal>
-          {/* Table rendering logic */}
           <Table>
             <thead>
               <tr>
@@ -298,10 +303,6 @@ const PortfolioEdit = () => {
             </tbody>
           </Table>
           <div><b>Total Portfolio Value: ${totalValue.toFixed(2)}</b></div>
-
-          < div > <b>Initial Value: ${portfolio.initialValue}</b></div>
-
-
           <hr></hr>
           <FormGroup>
             <Button disabled={!saveEnabled} color="primary" type="submit">
