@@ -53,6 +53,7 @@ public class StockController {
 
     @PostMapping("quantity")
     public List<Map<String, Object>> getQuantities(@RequestBody Map<String, Object> requestData) {
+        @SuppressWarnings("unchecked")
         List<Map<String, Object>> stockMap = (List<Map<String, Object>>) requestData.get("stockMap");
         double spend = Double.parseDouble((String) requestData.get("spend"));
         int risk = (int) requestData.get("risk");

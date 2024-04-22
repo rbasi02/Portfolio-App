@@ -3,6 +3,7 @@ package com.example.backend.dto;
 import java.util.Map;
 
 public class PortfolioDto {
+    @SuppressWarnings("unused")
     private Long id;
     private String name;
     private Map<String, Double> stockMap;
