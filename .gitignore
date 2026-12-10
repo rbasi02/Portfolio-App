@@ -1,5 +1,9 @@
 .env
 .DS_Store
+.idea/
+*.iml
+venv/
+__pycache__/
 backend/target/
 backend/bin/
-__pycache__/
+node_modules/
