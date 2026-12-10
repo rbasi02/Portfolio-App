@@ -32,6 +32,12 @@ The project has three layers:
 
 ## Running locally
 
+Create a `.env` file in the repo root with your API keys (see `.env.example`):
+
+```bash
+cp .env.example .env
+```
+
 **With Docker Compose** (from the repo root):
 
 ```bash
@@ -40,7 +46,7 @@ docker compose up --build
 
 Then open http://localhost:3000.
 
-**Without Docker**, start each layer separately:
+**Without Docker**, export the variables from `.env` in your shell, then start each layer separately:
 
 - Frontend: run `npm start` at the root of the `frontend` folder
 - Backend: run `PolygonApplication.java` in the `backend` folder

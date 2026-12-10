@@ -16,6 +16,9 @@ services:
     build: 
       dockerfile: Dockerfile
       context: backend
+    environment:
+      POLYGON_API_KEY: ${POLYGON_API_KEY}
+      FMP_API_KEY: ${FMP_API_KEY}
     ports:
       - 8080:8080
 
@@ -23,6 +26,8 @@ services:
     build: 
       dockerfile: Dockerfile
       context: compute
+    environment:
+      FMP_API_KEY: ${FMP_API_KEY}
     ports:
       - 8888:8888
 
